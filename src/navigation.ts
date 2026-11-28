@@ -269,23 +269,7 @@ export const consoleNav: ConsoleNavGroup[] = [
   {
     title: '数据板块',
     items: [
-      { text: '工具中心', href: 'https://it-toolbox-19l.pages.dev/', icon: 'tool', external: true },
       { text: '下载中心', href: getPermalink('/download'), icon: 'download' },
-    ],
-  },
-  {
-    title: '通信中心',
-    items: [
-      { text: '以太物联', href: getPermalink('/iot'), icon: 'network' },
-      { text: '世界时间', href: getPermalink('/world-time'), icon: 'clock' },
-    ],
-  },
-  {
-    title: '凉宫数据',
-    items: [
-      { text: '人员介绍', href: getPermalink('/team'), icon: 'user' },
-      { text: '个人中心', href: 'https://users-manage-react.pages.dev/account?sessionId=', icon: 'user', external: true },
-      { text: '关于我们', href: getPermalink('/about'), icon: 'help' },
     ],
   },
 ];
