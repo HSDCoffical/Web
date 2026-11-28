@@ -1,0 +1,37 @@
+---
+import Layout from '~/layouts/PageLayout.astro';
+
+export function getStaticPaths() {
+  const pages = [
+    { slug: 'network', eyebrow: 'LIANGGONG AI NETWORK', title: 'AI Network', sub: '将本地运行的模型安全连接到平台，并通过统一 API 提供调用。', h: '本地模型网络', p: '部署者在 Windows 设备运行模型，客户端主动建立安全连接；使用者通过统一 API 调用已授权的在线节点。' },
+    { slug: 'nodes', eyebrow: 'NODE MANAGEMENT', title: '部署节点', sub: '', h: '暂时没有部署节点', p: '未来展示节点在线状态、设备信息、运行模型与共享权限。' },
+    { slug: 'mymodels', eyebrow: 'MY MODELS', title: '我的模型', sub: '', h: '尚未添加模型', p: '你添加或部署的模型会显示在这里。' },
+    { slug: 'api', eyebrow: 'DEVELOPER PLATFORM', title: 'API 管理', sub: '', h: 'API 服务尚未开放', p: '正式上线后展示 API Endpoint、请求量、延迟、错误率和模型路由信息。' },
+    { slug: 'keys', eyebrow: 'ACCESS CONTROL', title: 'API 密钥', sub: '', h: 'API 密钥功能尚未开放', p: '开放后可在此创建、停用与轮换密钥。' },
+    { slug: 'docs', eyebrow: 'DOCUMENTATION', title: 'API 文档', sub: '', h: '文档正在编写', p: '接口说明与示例代码即将上线。' },
+    { slug: 'chat', eyebrow: 'AI WORKSPACE', title: '在线 AI 聊天', sub: '', h: '聊天工作区尚未接入模型', p: '接入模型后可在此直接对话。' },
+    { slug: 'compare', eyebrow: 'MODEL EVALUATION', title: '模型对比', sub: '', h: '模型对比工具规划中', p: '未来支持同一问题并排对比多个模型的回答。' },
+    { slug: 'knowledge', eyebrow: 'KNOWLEDGE BASE', title: '文件与知识库', sub: '', h: '知识库功能规划中', p: '未来支持上传文件并用于问答。' },
+  ];
+  return pages.map((page) => ({ params: { slug: page.slug }, props: { page } }));
+}
+
+const { page } = Astro.props;
+const metadata = { title: page.title };
+---
+
+<Layout metadata={metadata}>
+  <div class="lg-content">
+    <div class="lg-head">
+      <div>
+        <div class="lg-eyebrow">{page.eyebrow}</div>
+        <h1>{page.title}</h1>
+        {page.sub && <div class="lg-sub">{page.sub}</div>}
+      </div>
+    </div>
+    <div class="lg-card lg-placeholder">
+      <h2>{page.h}</h2>
+      <p>{page.p}</p>
+    </div>
+  </div>
+</Layout>

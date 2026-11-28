@@ -1,0 +1,93 @@
+---
+import Layout from '~/layouts/PageLayout.astro';
+import { getPermalink, getBlogPermalink } from '~/utils/permalinks';
+
+const metadata = {
+  title: '凉宫数据',
+  ignoreTitleTemplate: true,
+};
+
+const quick = [
+  { text: '模型广场', sub: '浏览 GGUF 模型与社区观点', href: getPermalink('/models'), icon: 'cube' },
+  { text: '信息中心', sub: '平台文章与更新', href: getBlogPermalink(), icon: 'book' },
+  { text: '社区中心', sub: '讨论与反馈（Hono BBS）', href: 'https://hono-bbs-9qj.pages.dev', icon: 'message', external: true },
+  { text: '下载中心', sub: '应用与版本下载', href: getPermalink('/download'), icon: 'download' },
+];
+---
+
+<Layout metadata={metadata}>
+  <div class="lg-content">
+    <div class="lg-head">
+      <div>
+        <div class="lg-eyebrow">LIANGGONG CLOUD CONSOLE</div>
+        <h1>总览</h1>
+        <div class="lg-sub">欢迎使用凉宫数据开放平台。这里是你的 AI 服务与资源概况。</div>
+      </div>
+      <a class="lg-btn is-primary" href={getPermalink('/models')}>探索模型　→</a>
+    </div>
+
+    <div class="lg-stats">
+      <div class="lg-card lg-stat"><label>可用模型 <svg class="lg-ico"><use href="#lg-i-cube"></use></svg></label><div class="lg-value">—</div><div class="lg-hint">魔搭社区公开 GGUF 模型</div></div>
+      <div class="lg-card lg-stat"><label>在线部署节点 <svg class="lg-ico"><use href="#lg-i-server"></use></svg></label><div class="lg-value">—</div><div class="lg-hint">接入节点后显示在线状态</div></div>
+      <div class="lg-card lg-stat"><label>API 请求量 <svg class="lg-ico"><use href="#lg-i-network"></use></svg></label><div class="lg-value">—</div><div class="lg-hint">接入 API 后开始统计</div></div>
+      <div class="lg-card lg-stat"><label>账户方案 <svg class="lg-ico"><use href="#lg-i-user"></use></svg></label><div class="lg-value" style="font-size:21px;margin-top:14px">免费体验</div><div class="lg-hint">当前阶段开放免费使用</div></div>
+    </div>
+
+    <div class="lg-quick">
+      {quick.map((q) => (
+        <a
+          class="lg-card"
+          href={q.href}
+          target={q.external ? '_blank' : undefined}
+          rel={q.external ? 'noopener' : undefined}
+        >
+          <span class="lg-qico"><svg class="lg-ico"><use href={`#lg-i-${q.icon}`}></use></svg></span>
+          <span><b>{q.text}</b><small>{q.sub}</small></span>
+        </a>
+      ))}
+    </div>
+
+    <div class="lg-cols">
+      <div class="lg-card">
+        <div class="lg-cardhead"><div><b>API 请求概览<span class="lg-badge-demo">示例曲线</span></b><small>接入服务后展示真实请求趋势与用量</small></div></div>
+        <div class="lg-chartbox">
+          <svg class="lg-chart" viewBox="0 0 700 140" preserveAspectRatio="none" role="img" aria-label="示例请求趋势折线图，非真实数据">
+            <g stroke="var(--lg-l)"><path d="M0 20H700M0 60H700M0 100H700M0 138H700"></path></g>
+            <path d="M0 120 C50 115 60 105 100 110 S160 82 200 96 S260 60 300 78 S360 48 400 65 S460 35 500 54 S560 22 600 43 S660 18 700 24" fill="none" stroke="#1677ff" stroke-width="2.5" vector-effect="non-scaling-stroke"></path>
+          </svg>
+          <div class="lg-days"><span>周一</span><span>周二</span><span>周三</span><span>周四</span><span>周五</span><span>周六</span><span>周日</span></div>
+        </div>
+      </div>
+      <div class="lg-card">
+        <div class="lg-cardhead"><div><b>平台服务状态</b><small>当前模块开发状态</small></div></div>
+        <div class="lg-health">
+          <div class="lg-healthrow"><span class="lg-healthico"><svg class="lg-ico"><use href="#lg-i-grid"></use></svg></span><div class="lg-healthtext"><b>控制台界面</b><small>v3 已上线</small></div><span class="lg-status">正常</span></div>
+          <div class="lg-healthrow"><span class="lg-healthico"><svg class="lg-ico"><use href="#lg-i-cube"></use></svg></span><div class="lg-healthtext"><b>模型广场</b><small>魔搭数据待接入</small></div><span class="lg-status is-pending">规划中</span></div>
+          <div class="lg-healthrow"><span class="lg-healthico"><svg class="lg-ico"><use href="#lg-i-network"></use></svg></span><div class="lg-healthtext"><b>API 网关</b><small>接口服务待部署</small></div><span class="lg-status is-pending">规划中</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="lg-bottom">
+      <div class="lg-card">
+        <div class="lg-cardhead"><div><b>模型广场 · 推荐模型</b><small>首期仅展示魔搭社区公开 GGUF 模型</small></div><a href={getPermalink('/models')}>进入模型广场 →</a></div>
+        <div class="lg-table">
+          <table>
+            <thead><tr><th>模型</th><th>来源</th><th>格式</th><th>状态</th></tr></thead>
+            <tbody><tr><td>模型目录接入后展示<div class="lg-muted">ModelScope · GGUF</div></td><td><span class="lg-source">ModelScope</span></td><td>GGUF</td><td>等待同步</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="lg-card">
+        <div class="lg-cardhead"><div><b>最近动态</b><small>平台更新与活动</small></div></div>
+        <div class="lg-events">
+          <div class="lg-event">控制台 UI 升级为 v3 蓝白风格<small>界面更新</small></div>
+          <div class="lg-event">模型广场首期来源确定为魔搭社区<small>产品规划</small></div>
+          <div class="lg-event">AI Network 本地模型远程调用方案规划中<small>产品规划</small></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="lg-foot-note">原首页内容保留在 <a href={getPermalink('/classic')} style="color:var(--lg-b)">/classic</a></div>
+  </div>
+</Layout>

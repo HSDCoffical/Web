@@ -1,0 +1,180 @@
+---
+import '~/assets/styles/tailwind.css';
+
+import { I18N } from 'astrowind:config';
+
+import CommonMeta from '~/components/common/CommonMeta.astro';
+import Favicons from '~/components/Favicons.astro';
+import CustomStyles from '~/components/CustomStyles.astro';
+import ApplyColorMode from '~/components/common/ApplyColorMode.astro';
+import Metadata from '~/components/common/Metadata.astro';
+import SiteVerification from '~/components/common/SiteVerification.astro';
+import Analytics from '~/components/common/Analytics.astro';
+import BasicScripts from '~/components/common/BasicScripts.astro';
+
+import { ClientRouter } from 'astro:transitions';
+
+import type { MetaData as MetaDataType } from '~/types';
+
+import { parse } from 'cookie';
+import jwt from 'jsonwebtoken';
+
+export interface Props {
+  metadata?: MetaDataType;
+}
+
+const { metadata = {} } = Astro.props;
+const { language, textDirection } = I18N;
+
+const isHomePage = Astro.url.pathname === '/';
+
+const cookieHeader = Astro.request.headers.get('cookie') || '';
+const cookies = cookieHeader ? parse(cookieHeader) : {};
+const authToken = cookies.auth_token;
+
+let username = '访客';
+let userAvatar = '';
+
+if (authToken) {
+  try {
+    const decoded = jwt.verify(
+      authToken,
+      import.meta.env.JWT_SECRET
+    );
+
+    username = decoded.username || '访客';
+    userAvatar = decoded.avatar || '';
+  } catch (error) {
+    console.log('Token 验证失败:', error.message);
+  }
+}
+---
+
+<!doctype html>
+<html
+  lang={language}
+  dir={textDirection}
+  class="2xl:text-[20px]"
+>
+  <head>
+
+    <CommonMeta />
+
+    <Favicons />
+
+    <CustomStyles />
+
+    <ApplyColorMode />
+
+    <Metadata {...metadata} />
+
+    <SiteVerification />
+
+    <Analytics />
+
+    <meta
+      name="msvalidate.01"
+      content="78082B8B3536A479B13C484B31119863"
+    />
+
+    <link
+      rel="preconnect"
+      href="https://images.unsplash.com"
+    />
+
+    <ClientRouter fallback="swap" />
+
+    <style is:global>
+
+      /*
+       * 页面基础布局
+       *
+       * 这里不再全局禁止 overscroll，
+       * 也不再修改 overflow-anchor。
+       *
+       * 避免移动浏览器滚动时出现回弹/跳动。
+       */
+      html,
+      body {
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      /*
+       * 平滑滚动保留。
+       *
+       * 它只影响主动滚动行为，
+       * 不再配合 overflow-hidden 做强制滚动修复。
+       */
+       html {
+            scroll-behavior: auto;
+       }
+
+      /*
+       * Header 保持透明。
+       */
+      .fixed,
+      header#header,
+      header#header > div,
+      header#header div.absolute.inset-0 {
+        background: transparent !important;
+      }
+
+      /*
+       * 页面切换动画。
+       */
+      ::view-transition-old(root),
+      ::view-transition-new(root) {
+        animation-duration: 0.3s;
+      }
+
+      ::view-transition-old(root) {
+        animation-name: fade-out;
+      }
+
+      ::view-transition-new(root) {
+        animation-name: fade-in;
+      }
+
+      @keyframes fade-out {
+        from {
+          opacity: 1;
+        }
+
+        to {
+          opacity: 0;
+        }
+      }
+
+      @keyframes fade-in {
+        from {
+          opacity: 0;
+        }
+
+        to {
+          opacity: 1;
+        }
+      }
+
+    </style>
+
+  </head>
+
+  <body
+    class="antialiased text-default bg-page tracking-tight"
+  >
+
+    <div
+      id="global-user"
+      data-username={username}
+      data-avatar={userAvatar}
+    ></div>
+
+    <div>
+      <slot />
+    </div>
+
+    <BasicScripts />
+
+  </body>
+</html>

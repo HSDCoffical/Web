@@ -1,0 +1,207 @@
+---
+import Layout from '~/layouts/PageLayout.astro';
+
+const metadata = { title: '模型广场' };
+---
+
+<Layout metadata={metadata}>
+  <div class="lg-content" id="lg-models" data-lg-models>
+    <div class="lg-head">
+      <div>
+        <div class="lg-eyebrow">AI MODEL HUB</div>
+        <h1>模型广场</h1>
+        <div class="lg-sub">模型详情、量化文件、下载入口，以及每个模型独立的社区观点与评分。</div>
+      </div>
+      <button class="lg-btn" type="button" data-lg-toast="模型目录尚未接入">刷新目录</button>
+    </div>
+
+    <div class="lg-toolbar">
+      <input id="lg-mq" type="search" placeholder="筛选模型名称、描述或观点…" aria-label="筛选模型" />
+      <select id="lg-mtag" aria-label="按观点标签筛选"><option value="all">全部标签</option></select>
+      <select id="lg-msort" aria-label="排序方式">
+        <option value="default">默认排序</option>
+        <option value="likes">赞同最多</option>
+        <option value="rating">评分最高</option>
+      </select>
+    </div>
+
+    <div class="lg-modelgrid" id="lg-modelgrid"></div>
+
+    <div class="lg-card lg-placeholder" style="margin-top:16px">
+      <h2>模型观点说明</h2>
+      <p>
+        点击观点旁的赞同按钮即可投票，再次点击取消；可添加自己的观点并选择标签，也可为模型打 1–5 星评分（再次点击同一颗星取消）。
+        预览版数据只保存在当前浏览器，<b>Ctrl/⌘ + Enter</b> 可快速发布观点。正式上线需接入后端 API 持久化。
+      </p>
+      <p style="margin-top:12px">
+        <span class="lg-tag" id="lg-votesummary"></span>
+        <button class="lg-btn is-sm" type="button" id="lg-resetvotes">清除本地预览数据</button>
+      </p>
+    </div>
+  </div>
+</Layout>
+
+<script>
+  type Opinion = { id: string; text: string; tag: string; likes: number; author?: string };
+  type Model = { id: string; name: string; repo: string; q: string; avg: number; n: number; desc: string; opinions: Opinion[] };
+  type VoteState = { likes: Record<string, boolean>; own: Opinion[]; myRating: number };
+
+  const demo: Model[] = [
+    { id: 'alpha', name: '示例语言模型 A', repo: 'ModelScope / demo-model-a', q: 'Q4_K_M', avg: 4.3, n: 28, desc: '演示卡片：展示 GGUF 模型的文件信息与用户口碑。正式接入后替换为魔搭社区真实模型。', opinions: [{ id: 'a1', text: '中等配置设备上运行较均衡，适合日常对话。', tag: '运行体验', likes: 12 }, { id: 'a2', text: '下载前建议核对上下文长度和内存需求。', tag: '使用建议', likes: 7 }] },
+    { id: 'beta', name: '示例代码模型 B', repo: 'ModelScope / demo-code-b', q: 'Q5_K_M', avg: 4.1, n: 15, desc: '交互演示数据，不代表真实存在或已验证的模型。', opinions: [{ id: 'b1', text: '代码补全体验不错，复杂项目仍需验证结果。', tag: '代码能力', likes: 9 }] },
+    { id: 'gamma', name: '示例轻量模型 C', repo: 'ModelScope / demo-small-c', q: 'Q8_0', avg: 3.8, n: 9, desc: '展示模型下载卡片和用户口碑区布局。', opinions: [{ id: 'c1', text: '小内存设备也要为系统运行预留空间。', tag: '硬件适配', likes: 5 }] },
+  ];
+  const TAGS = ['运行体验', '模型能力', '代码能力', '硬件适配', '速度表现', '使用建议', '其他观点'];
+  const MAX = 200;
+  const KEY = 'lg-console-v3-votes';
+
+  const store = {
+    get(k: string) { try { return localStorage.getItem(k); } catch { return null; } },
+    set(k: string, v: string) { try { localStorage.setItem(k, v); } catch { /* ignore */ } },
+    del(k: string) { try { localStorage.removeItem(k); } catch { /* ignore */ } },
+  };
+
+  let data: Record<string, VoteState> = {};
+  const ui = { q: '', tag: 'all', sort: 'default' };
+  const drafts: Record<string, string> = {};
+  const draftTags: Record<string, string> = {};
+  let toastTimer: number | undefined;
+
+  const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s);
+  const state = (id: string): VoteState => data[id] || (data[id] = { likes: {}, own: [], myRating: 0 });
+  const persist = () => store.set(KEY, JSON.stringify(data));
+  const esc = (s: unknown) =>
+    String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string);
+  const allOps = (m: Model) => m.opinions.concat(state(m.id).own || []);
+  const likeN = (o: Opinion, s: VoteState) => o.likes + (s.likes[o.id] ? 1 : 0);
+  const rating = (m: Model, s: VoteState) => {
+    const n = m.n + (s.myRating ? 1 : 0);
+    return { avg: (m.avg * m.n + (s.myRating || 0)) / n, n };
+  };
+  const totalLikes = (m: Model) => { const s = state(m.id); return allOps(m).reduce((a, o) => a + likeN(o, s), 0); };
+
+  function notify(msg: string) {
+    const t = document.getElementById('lg-toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add('is-show');
+    clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => t.classList.remove('is-show'), 2200);
+  }
+
+  function cardHTML(m: Model) {
+    const s = state(m.id);
+    const ops = allOps(m).slice().sort((a, b) => likeN(b, s) - likeN(a, s));
+    const r = rating(m, s);
+    const draft = drafts[m.id] || '';
+    const dt = draftTags[m.id] || TAGS[0];
+    return `<article class="lg-card lg-modelcard">
+<div class="lg-modelhead"><span class="lg-modelicon"><svg class="lg-ico"><use href="#lg-i-cube"></use></svg></span><div><b>${esc(m.name)}</b><div class="lg-muted">${esc(m.repo)} · ${esc(m.q)}</div></div><div class="lg-avg">★ ${r.avg.toFixed(1)}<small>${r.n} 人评分</small></div></div>
+<p class="lg-modeldesc">${esc(m.desc)}</p>
+<div class="lg-modelactions"><span class="lg-source">ModelScope</span><span class="lg-tag">GGUF · ${esc(m.q)}</span><button class="lg-btn is-primary is-sm" type="button" data-dl="${m.id}">下载模型</button></div>
+<div class="lg-votetitle">用户观点与投票 <small>${ops.length} 条观点</small></div>
+${ops.length ? ops.map((o) => { const yes = !!s.likes[o.id]; return `<div class="lg-opinion"><p>${esc(o.text)}</p><div class="lg-opfoot"><button class="lg-agree ${yes ? 'is-selected' : ''}" id="like-${m.id}-${o.id}" type="button" data-like="${m.id}|${o.id}" aria-pressed="${yes}"><svg class="lg-ico"><use href="#lg-i-thumb"></use></svg>${yes ? '已赞同' : '赞同'} ${likeN(o, s)}</button><span class="lg-optag">${esc(o.tag)}</span>${o.author ? `<button class="lg-del" type="button" data-del="${m.id}|${o.id}" aria-label="删除我的观点" title="删除我的观点"><svg class="lg-ico"><use href="#lg-i-trash"></use></svg></button>` : ''}<span class="lg-author">${esc(o.author || '社区用户')}</span></div></div>`; }).join('') : '<div class="lg-empty">还没有观点，来写第一条吧。</div>'}
+<div class="lg-voteform"><textarea id="txt-${m.id}" maxlength="${MAX}" placeholder="写下你的观点或使用体验…（Ctrl/⌘ + Enter 发布）" aria-label="为 ${esc(m.name)} 写观点">${esc(draft)}</textarea>
+<div class="lg-formrow"><select id="tag-${m.id}" data-tagsel="${m.id}" aria-label="观点标签">${TAGS.map((t) => `<option ${t === dt ? 'selected' : ''}>${t}</option>`).join('')}</select><span class="lg-count" id="cnt-${m.id}">${draft.length}/${MAX}</span><button class="lg-btn is-sm" type="button" data-add="${m.id}">发布观点</button></div>
+<div class="lg-stars" role="group" aria-label="为 ${esc(m.name)} 评分">${[1, 2, 3, 4, 5].map((n) => `<button class="lg-star ${s.myRating >= n ? 'is-on' : ''}" id="star-${m.id}-${n}" type="button" data-star="${m.id}|${n}" aria-label="${n} 星" aria-pressed="${s.myRating === n}">★</button>`).join('')}<small>我的评分：${s.myRating ? s.myRating + '/5' : '未评分'}</small></div></div></article>`;
+  }
+
+  function updateSummary() {
+    const el = document.getElementById('lg-votesummary');
+    if (!el) return;
+    el.textContent = `本地已保存：${demo.reduce((a, m) => a + state(m.id).own.length, 0)} 条我的观点 · ${demo.filter((m) => state(m.id).myRating).length} 个评分`;
+  }
+
+  function drawModels() {
+    const root = document.getElementById('lg-modelgrid');
+    if (!root) return;
+    const active = document.activeElement as (HTMLInputElement | HTMLTextAreaElement | null);
+    const activeId = active?.id;
+    const caret = active && 'selectionStart' in active ? active.selectionStart : null;
+    const q = ui.q.trim().toLowerCase();
+    const list = demo.filter((m) => {
+      if (ui.tag !== 'all' && !allOps(m).some((o) => o.tag === ui.tag)) return false;
+      return !q || [m.name, m.repo, m.desc, m.q].concat(allOps(m).map((o) => o.text)).join(' ').toLowerCase().includes(q);
+    });
+    if (ui.sort === 'likes') list.sort((a, b) => totalLikes(b) - totalLikes(a));
+    if (ui.sort === 'rating') list.sort((a, b) => rating(b, state(b.id)).avg - rating(a, state(a.id)).avg);
+    root.innerHTML = list.length ? list.map(cardHTML).join('') : '<div class="lg-card lg-empty" style="grid-column:1/-1">没有符合条件的模型，试试清除筛选。</div>';
+    if (activeId && activeId !== 'lg-mq') {
+      const el = document.getElementById(activeId) as (HTMLInputElement | HTMLTextAreaElement | null);
+      if (el) {
+        el.focus({ preventScroll: true });
+        if (caret != null && 'setSelectionRange' in el) { try { el.setSelectionRange(caret, caret); } catch { /* ignore */ } }
+      }
+    }
+    updateSummary();
+  }
+
+  function addOpinion(id: string) {
+    const ta = document.getElementById('txt-' + id) as HTMLTextAreaElement | null;
+    const txt = ta?.value.trim();
+    if (!ta || !txt) return notify('请先填写观点');
+    const tagSel = document.getElementById('tag-' + id) as HTMLSelectElement;
+    state(id).own.push({ id: 'u' + Date.now(), text: txt.slice(0, MAX), tag: tagSel.value, likes: 0, author: '我' });
+    drafts[id] = '';
+    persist();
+    drawModels();
+    notify('观点已添加（本地预览）');
+  }
+
+  function init() {
+    const page = document.querySelector('[data-lg-models]');
+    if (!page) return;
+
+    try { data = JSON.parse(store.get(KEY) || '{}') || {}; } catch { data = {}; }
+    ui.q = ''; ui.tag = 'all'; ui.sort = 'default';
+
+    const tagSel = document.getElementById('lg-mtag') as HTMLSelectElement;
+    if (tagSel.options.length === 1) TAGS.forEach((t) => tagSel.add(new Option(t, t)));
+    (document.getElementById('lg-mq') as HTMLInputElement).addEventListener('input', (e) => { ui.q = (e.target as HTMLInputElement).value; drawModels(); });
+    tagSel.addEventListener('change', (e) => { ui.tag = (e.target as HTMLSelectElement).value; drawModels(); });
+    (document.getElementById('lg-msort') as HTMLSelectElement).addEventListener('change', (e) => { ui.sort = (e.target as HTMLSelectElement).value; drawModels(); });
+
+    const grid = document.getElementById('lg-modelgrid') as HTMLElement;
+    grid.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest('button');
+      if (!b) return;
+      const d = b.dataset;
+      if (d.like) {
+        const [id, oid] = d.like.split('|'); const s = state(id);
+        if (s.likes[oid]) delete s.likes[oid]; else s.likes[oid] = true;
+        persist(); drawModels();
+      } else if (d.del) {
+        const [id, oid] = d.del.split('|'); const s = state(id);
+        s.own = s.own.filter((o) => o.id !== oid); delete s.likes[oid];
+        persist(); drawModels(); notify('观点已删除');
+      } else if (d.add) addOpinion(d.add);
+      else if (d.star) {
+        const [id, n] = d.star.split('|'); const s = state(id);
+        s.myRating = s.myRating === +n ? 0 : +n;
+        persist(); drawModels(); notify(s.myRating ? '评分已保存（本地预览）' : '已取消评分');
+      } else if (d.dl) notify('演示模型尚未配置真实下载文件');
+    });
+    grid.addEventListener('input', (e) => {
+      const t = e.target as HTMLTextAreaElement;
+      if (t.tagName !== 'TEXTAREA') return;
+      const id = t.id.slice(4); drafts[id] = t.value;
+      const c = document.getElementById('cnt-' + id); if (c) c.textContent = t.value.length + '/' + MAX;
+    });
+    grid.addEventListener('change', (e) => {
+      const t = e.target as HTMLSelectElement;
+      if (t.dataset.tagsel) draftTags[t.dataset.tagsel] = t.value;
+    });
+    grid.addEventListener('keydown', (e) => {
+      const t = e.target as HTMLElement;
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && t.tagName === 'TEXTAREA') addOpinion(t.id.slice(4));
+    });
+    document.getElementById('lg-resetvotes')?.addEventListener('click', () => {
+      if (confirm('确定清除本浏览器中保存的预览观点与评分？')) { data = {}; store.del(KEY); drawModels(); notify('本地预览数据已清除'); }
+    });
+    page.querySelectorAll<HTMLElement>('[data-lg-toast]').forEach((b) => b.addEventListener('click', () => notify(b.dataset.lgToast || '')));
+
+    drawModels();
+  }
+
+  document.addEventListener('astro:page-load', init);
+</script>

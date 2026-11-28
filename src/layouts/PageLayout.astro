@@ -1,0 +1,23 @@
+---
+import Layout from '~/layouts/Layout.astro';
+import ConsoleShell from '~/components/console/ConsoleShell.astro';
+
+import type { MetaData } from '~/types';
+
+export interface Props {
+  metadata?: MetaData;
+}
+
+const { metadata } = Astro.props;
+---
+
+<!--
+  v3 控制台外壳：侧栏导航 + 顶栏 + 页脚。
+  原 Header / Footer 组件文件仍保留（未删除），只是不再由 PageLayout 渲染。
+  LandingLayout 等仍可传入 header / announcement 插槽，这些插槽会被忽略。
+-->
+<Layout metadata={metadata}>
+  <ConsoleShell title={metadata?.title}>
+    <slot />
+  </ConsoleShell>
+</Layout>
