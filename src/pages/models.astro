@@ -5,31 +5,63 @@ const metadata = { title: '模型广场' };
 ---
 
 <Layout metadata={metadata}>
-  <div class="lg-content" id="lg-models" data-lg-models>
-    <div class="lg-head">
-      <div>
-        <div class="lg-eyebrow">AI MODEL HUB</div>
+  <div class="lg-content lg-models-page" id="lg-models" data-lg-models>
+
+    <!-- 页面头部 -->
+    <header class="lg-head lg-hero">
+      <div class="lg-hero-content">
+        <div class="lg-eyebrow">
+          <span class="lg-live-dot"></span>
+          LIANGGONG AI MODEL HUB
+        </div>
+
         <h1>模型广场</h1>
+
         <div class="lg-sub">
-          探索公开 GGUF 模型、查看模型详情、量化文件、下载入口与社区观点。
+          探索优质开源 AI 模型，浏览 GGUF 量化文件，
+          发现适合自己的模型。
+        </div>
+
+        <div class="lg-hero-tags">
+          <span>开放模型目录</span>
+          <span>GGUF 文件</span>
+          <span>持续更新</span>
         </div>
       </div>
-      <button class="lg-btn" type="button" id="lg-refresh">
+
+      <div class="lg-hero-decoration" aria-hidden="true">
+        <div class="lg-orbit lg-orbit-one"></div>
+        <div class="lg-orbit lg-orbit-two"></div>
+        <div class="lg-orbit-core">
+          <span>AI</span>
+        </div>
+      </div>
+
+      <button class="lg-btn lg-refresh-btn" type="button" id="lg-refresh">
+        <svg class="lg-ico" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2">
+          <path d="M20 7v5h-5M4 17v-5h5"/>
+          <path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"/>
+        </svg>
         刷新目录
       </button>
-    </div>
+    </header>
 
     <!-- 本周热门 -->
     <section class="lg-hot-section">
-      <div class="lg-hot-heading">
+      <div class="lg-section-heading">
         <div>
           <div class="lg-eyebrow">WEEKLY TRENDING</div>
-          <h2>本周最热模型</h2>
+          <h2>本周热门模型</h2>
           <p class="lg-muted" id="lg-hot-week">
             正在获取热门榜单...
           </p>
         </div>
-        <span class="lg-tag">每周更新</span>
+
+        <span class="lg-section-badge">
+          <span class="lg-live-dot"></span>
+          每周更新
+        </span>
       </div>
 
       <div class="lg-hot-grid" id="lg-weekly-hot">
@@ -39,32 +71,65 @@ const metadata = { title: '模型广场' };
       </div>
     </section>
 
-    <!-- 同步状态 -->
-    <div class="lg-catalog-status">
-      <span id="lg-catalog-count">正在加载模型目录...</span>
-      <span id="lg-sync-time">同步时间：读取中</span>
-    </div>
+    <!-- 目录状态 -->
+    <section class="lg-status-panel">
+      <div class="lg-status-item">
+        <span class="lg-status-icon">◈</span>
+        <div>
+          <small>目录状态</small>
+          <strong id="lg-catalog-count">正在加载模型目录...</strong>
+        </div>
+      </div>
 
-    <!-- 搜索和筛选 -->
-    <div class="lg-toolbar">
-      <input
-        id="lg-mq"
-        type="search"
-        placeholder="搜索模型名称、仓库或描述..."
-        aria-label="搜索模型"
-      />
+      <div class="lg-status-divider"></div>
 
-      <select id="lg-mtag" aria-label="按模型标签筛选">
-        <option value="all">全部标签</option>
-      </select>
+      <div class="lg-status-item">
+        <span class="lg-status-icon">↻</span>
+        <div>
+          <small>最近同步</small>
+          <strong id="lg-sync-time">同步时间：读取中</strong>
+        </div>
+      </div>
+    </section>
 
-      <select id="lg-msort" aria-label="排序方式">
-        <option value="downloads">下载量最多</option>
-        <option value="likes">点赞最多</option>
-        <option value="rating">评分最高</option>
-        <option value="newest">最近更新</option>
-      </select>
-    </div>
+    <!-- 搜索与筛选 -->
+    <section class="lg-explore">
+      <div class="lg-section-heading lg-explore-heading">
+        <div>
+          <div class="lg-eyebrow">EXPLORE MODELS</div>
+          <h2>发现模型</h2>
+          <p class="lg-muted">搜索、筛选并浏览公开 GGUF 模型。</p>
+        </div>
+      </div>
+
+      <div class="lg-toolbar">
+        <div class="lg-search-wrap">
+          <svg class="lg-search-icon" viewBox="0 0 24 24"
+            fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="7"/>
+            <path d="m16 16 4 4"/>
+          </svg>
+
+          <input
+            id="lg-mq"
+            type="search"
+            placeholder="搜索模型名称、仓库或描述..."
+            aria-label="搜索模型"
+          />
+        </div>
+
+        <select id="lg-mtag" aria-label="按模型标签筛选">
+          <option value="all">全部标签</option>
+        </select>
+
+        <select id="lg-msort" aria-label="排序方式">
+          <option value="downloads">下载量最多</option>
+          <option value="likes">点赞最多</option>
+          <option value="rating">评分最高</option>
+          <option value="newest">最近更新</option>
+        </select>
+      </div>
+    </section>
 
     <!-- 模型列表 -->
     <div class="lg-modelgrid" id="lg-modelgrid">
@@ -86,51 +151,284 @@ const metadata = { title: '模型广场' };
       </button>
     </div>
 
-    <!-- 社区说明 -->
-    <div class="lg-card lg-placeholder" style="margin-top:16px">
-      <h2>模型观点与社区评分</h2>
+    <!-- 社区功能说明 -->
+    <section class="lg-community-panel">
+      <div class="lg-community-icon">✦</div>
 
-      <p>
-        你可以为模型添加使用体验、性能评价和硬件适配建议，
-        也可以对其他观点表示赞同。
-        目前观点、赞同和评分保存在当前浏览器中，
-        属于本地预览数据，并非全站共享数据。
-      </p>
+      <div class="lg-community-content">
+        <div class="lg-eyebrow">COMMUNITY</div>
+        <h2>模型观点与社区评分</h2>
 
-      <p style="margin-top:12px">
-        <span class="lg-tag" id="lg-votesummary">
-          本地数据尚未加载
-        </span>
+        <p>
+          分享你的模型使用体验、性能评价和硬件适配建议，
+          也可以为其他用户的观点点赞。
+        </p>
 
-        <button
-          class="lg-btn is-sm"
-          type="button"
-          id="lg-resetvotes"
-        >
-          清除本地预览数据
-        </button>
-      </p>
-    </div>
+        <div class="lg-community-bottom">
+          <span class="lg-tag" id="lg-votesummary">
+            本地数据尚未加载
+          </span>
+
+          <button
+            class="lg-btn is-sm"
+            type="button"
+            id="lg-resetvotes">
+            清除本地预览数据
+          </button>
+        </div>
+
+        <p class="lg-community-note">
+          当前观点、赞同和评分保存在你的浏览器中，
+          属于本地预览数据，并非全站共享数据。
+        </p>
+      </div>
+    </section>
+
   </div>
 </Layout>
 
 <style>
-  .lg-hot-section {
-    margin: 20px 0;
+  /* =========================
+     模型广场整体
+  ========================= */
+
+  .lg-models-page {
+    --model-accent: #6366f1;
+    --model-accent-soft: rgba(99, 102, 241, .10);
+    --model-border: var(--color-border, rgba(127, 127, 127, .2));
+    --model-card: var(--color-card, var(--theme-background, #fff));
+    --model-muted: var(--color-text-muted, #888);
+    width: 100%;
+    max-width: 1180px;
+    margin-inline: auto;
+    padding-bottom: 48px;
   }
 
-  .lg-hot-heading {
+  .lg-models-page * {
+    box-sizing: border-box;
+  }
+
+  .lg-models-page button,
+  .lg-models-page input,
+  .lg-models-page select,
+  .lg-models-page textarea {
+    font: inherit;
+  }
+
+  .lg-models-page .lg-eyebrow {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: var(--model-accent);
+  }
+
+  .lg-models-page .lg-muted {
+    color: var(--model-muted);
+    opacity: .85;
+  }
+
+  .lg-models-page .lg-ico {
+    width: 17px;
+    height: 17px;
+    flex: 0 0 auto;
+  }
+
+  /* =========================
+     顶部 Hero
+  ========================= */
+
+  .lg-models-page .lg-hero {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 14px;
+    min-height: 225px;
+    overflow: hidden;
+    isolation: isolate;
+    padding: 34px 38px;
+    margin-bottom: 32px;
+    border: 1px solid var(--model-border);
+    border-radius: 22px;
+    background:
+      radial-gradient(circle at 85% 20%, rgba(99,102,241,.16), transparent 34%),
+      radial-gradient(circle at 65% 100%, rgba(14,165,233,.10), transparent 35%),
+      var(--model-card);
   }
 
-  .lg-hot-heading h2 {
-    margin: 4px 0;
+  .lg-hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 650px;
+  }
+
+  .lg-hero .lg-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+
+  .lg-hero h1 {
+    margin: 13px 0 9px;
+    font-size: clamp(32px, 5vw, 46px);
+    line-height: 1.15;
+    font-weight: 850;
+    letter-spacing: -1.5px;
+  }
+
+  .lg-hero .lg-sub {
+    max-width: 560px;
+    font-size: 14px;
+    line-height: 1.8;
+    opacity: .7;
+  }
+
+  .lg-live-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    flex: 0 0 auto;
+    border-radius: 50%;
+    background: #22c55e;
+    box-shadow: 0 0 0 4px rgba(34,197,94,.12);
+  }
+
+  .lg-hero-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 19px;
+  }
+
+  .lg-hero-tags span {
+    padding: 5px 10px;
+    border: 1px solid var(--model-border);
+    border-radius: 7px;
+    background: rgba(127,127,127,.045);
+    font-size: 11px;
+    opacity: .8;
+  }
+
+  .lg-hero-decoration {
+    position: absolute;
+    z-index: 0;
+    top: 50%;
+    right: 14%;
+    width: 190px;
+    height: 190px;
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+
+  .lg-orbit {
+    position: absolute;
+    inset: 0;
+    border: 1px solid rgba(99,102,241,.22);
+    border-radius: 50%;
+  }
+
+  .lg-orbit-one {
+    transform: rotateX(65deg) rotateZ(25deg);
+  }
+
+  .lg-orbit-two {
+    transform: rotateY(65deg) rotateZ(-25deg);
+  }
+
+  .lg-orbit-core {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: grid;
+    width: 76px;
+    height: 76px;
+    place-items: center;
+    transform: translate(-50%, -50%);
+    border: 1px solid rgba(99,102,241,.35);
+    border-radius: 24px;
+    background: linear-gradient(145deg, #818cf8, #4f46e5);
+    box-shadow: 0 12px 45px rgba(79,70,229,.3);
+    color: white;
+    font-size: 27px;
+    font-weight: 900;
+  }
+
+  .lg-refresh-btn {
+    position: relative;
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex: 0 0 auto;
+    border-radius: 10px;
+  }
+
+  /* =========================
+     通用按钮
+  ========================= */
+
+  .lg-models-page .lg-btn {
+    transition:
+      transform .2s ease,
+      box-shadow .2s ease,
+      background .2s ease,
+      border-color .2s ease;
+  }
+
+  .lg-models-page .lg-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 16px rgba(0,0,0,.08);
+  }
+
+  .lg-models-page .lg-btn:active:not(:disabled) {
+    transform: scale(.97);
+  }
+
+  .lg-models-page .lg-btn:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+  }
+
+  /* =========================
+     区块标题
+  ========================= */
+
+  .lg-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+
+  .lg-section-heading h2 {
+    margin: 5px 0;
     font-size: 21px;
-    font-weight: 750;
+    line-height: 1.35;
+    font-weight: 800;
+  }
+
+  .lg-section-heading p {
+    margin: 5px 0 0;
+    font-size: 12px;
+  }
+
+  .lg-section-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 12px;
+    border: 1px solid var(--model-border);
+    border-radius: 9px;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+  /* =========================
+     本周热门
+  ========================= */
+
+  .lg-hot-section {
+    margin: 0 0 28px;
   }
 
   .lg-hot-grid {
@@ -140,82 +438,358 @@ const metadata = { title: '模型广场' };
   }
 
   .lg-hot-card {
+    position: relative;
     min-width: 0;
-    padding: 17px;
-    border: 1px solid var(--color-border, #e5e7eb);
-    border-radius: 14px;
-    background: var(--color-card, #fff);
+    overflow: hidden;
+    padding: 18px;
+    border: 1px solid var(--model-border);
+    border-radius: 15px;
+    background: var(--model-card);
+    transition:
+      transform .22s ease,
+      border-color .22s ease,
+      box-shadow .22s ease;
+  }
+
+  .lg-hot-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(99,102,241,.45);
+    box-shadow: 0 12px 30px rgba(0,0,0,.055);
   }
 
   .lg-hot-rank {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 30px;
-    height: 28px;
-    padding: 0 8px;
-    margin-bottom: 10px;
-    border-radius: 8px;
-    background: #eff6ff;
-    color: #2563eb;
-    font-size: 13px;
-    font-weight: 800;
+    min-width: 45px;
+    height: 27px;
+    padding: 0 9px;
+    margin-bottom: 13px;
+    border-radius: 7px;
+    background: var(--model-accent-soft);
+    color: var(--model-accent);
+    font-size: 11px;
+    font-weight: 850;
   }
 
   .lg-hot-card h3 {
-    margin: 0 0 7px;
+    margin: 0 0 8px;
     font-size: 15px;
-    font-weight: 750;
+    line-height: 1.5;
+    font-weight: 800;
     overflow-wrap: anywhere;
   }
 
   .lg-hot-card p {
-    margin: 0 0 12px;
+    display: -webkit-box;
+    min-height: 40px;
+    overflow: hidden;
+    margin: 0 0 13px;
     font-size: 12px;
-    line-height: 1.65;
-    opacity: .72;
+    line-height: 1.7;
+    opacity: .68;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
   }
 
   .lg-hot-stats {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 7px 13px;
     font-size: 11px;
-    opacity: .75;
+    opacity: .72;
   }
 
   .lg-hot-card a {
-    display: inline-block;
-    margin-top: 12px;
-    color: #2563eb;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 14px;
+    color: var(--model-accent);
+    font-size: 12px;
+    font-weight: 750;
+    text-decoration: none;
+  }
+
+  .lg-hot-card a:hover {
+    text-decoration: underline;
+  }
+
+  /* =========================
+     同步状态
+  ========================= */
+
+  .lg-status-panel {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    padding: 15px 19px;
+    margin: 0 0 32px;
+    border: 1px solid var(--model-border);
+    border-radius: 13px;
+    background: rgba(127,127,127,.035);
+  }
+
+  .lg-status-item {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    gap: 11px;
+  }
+
+  .lg-status-icon {
+    display: grid;
+    width: 35px;
+    height: 35px;
+    flex: 0 0 auto;
+    place-items: center;
+    border-radius: 10px;
+    background: var(--model-accent-soft);
+    color: var(--model-accent);
+    font-size: 20px;
+  }
+
+  .lg-status-item div {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .lg-status-item small {
+    font-size: 10px;
+    opacity: .55;
+  }
+
+  .lg-status-item strong {
+    overflow-wrap: anywhere;
     font-size: 12px;
     font-weight: 650;
   }
 
-  .lg-catalog-status {
-    display: flex;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin: 16px 0 10px;
-    font-size: 12px;
-    opacity: .7;
+  .lg-status-divider {
+    width: 1px;
+    height: 30px;
+    flex: 0 0 auto;
+    background: var(--model-border);
   }
 
-  .lg-pagination {
+  /* =========================
+     搜索和筛选
+  ========================= */
+
+  .lg-explore {
+    margin-bottom: 17px;
+  }
+
+  .lg-toolbar {
+    display: grid;
+    grid-template-columns: minmax(180px, 1fr) 180px 180px;
+    gap: 10px;
+    padding: 13px;
+    border: 1px solid var(--model-border);
+    border-radius: 14px;
+    background: rgba(127,127,127,.035);
+  }
+
+  .lg-search-wrap {
+    position: relative;
+    min-width: 0;
+  }
+
+  .lg-search-icon {
+    position: absolute;
+    top: 50%;
+    left: 13px;
+    width: 17px;
+    height: 17px;
+    transform: translateY(-50%);
+    opacity: .45;
+    pointer-events: none;
+  }
+
+  .lg-toolbar input,
+  .lg-toolbar select {
+    width: 100%;
+    min-width: 0;
+    height: 43px;
+    padding: 0 12px;
+    border: 1px solid var(--model-border);
+    border-radius: 9px;
+    outline: none;
+    background: var(--model-card);
+    font-size: 12px;
+    transition: border-color .2s, box-shadow .2s;
+  }
+
+  .lg-toolbar input {
+    padding-left: 39px;
+  }
+
+  .lg-toolbar input:focus,
+  .lg-toolbar select:focus {
+    border-color: var(--model-accent);
+    box-shadow: 0 0 0 3px var(--model-accent-soft);
+  }
+
+  /* =========================
+     模型卡片
+  ========================= */
+
+  .lg-modelgrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 15px;
+  }
+
+  .lg-models-page .lg-modelcard {
+    min-width: 0;
+    padding: 18px;
+    border: 1px solid var(--model-border);
+    border-radius: 15px;
+    background: var(--model-card);
+    transition:
+      transform .2s ease,
+      border-color .2s ease,
+      box-shadow .2s ease;
+  }
+
+  .lg-models-page .lg-modelcard:hover {
+    border-color: rgba(99,102,241,.4);
+    box-shadow: 0 8px 25px rgba(0,0,0,.045);
+  }
+
+  .lg-modelhead {
     display: flex;
     align-items: center;
-    justify-content: center;
-    gap: 16px;
-    margin: 22px 0;
-    font-size: 13px;
+    min-width: 0;
+    gap: 11px;
   }
 
+  .lg-modelicon {
+    display: grid;
+    width: 42px;
+    height: 42px;
+    flex: 0 0 auto;
+    place-items: center;
+    border: 1px solid rgba(99,102,241,.2);
+    border-radius: 12px;
+    background: var(--model-accent-soft);
+    color: var(--model-accent);
+  }
+
+  .lg-modelicon .lg-ico {
+    width: 21px;
+    height: 21px;
+  }
+
+  .lg-modelhead > div:nth-child(2) {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .lg-modelhead b {
+    display: block;
+    overflow-wrap: anywhere;
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1.5;
+  }
+
+  .lg-modelhead .lg-muted {
+    overflow: hidden;
+    margin-top: 3px;
+    font-size: 10px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .lg-avg {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    align-items: flex-end;
+    color: #e5a000;
+    font-size: 14px;
+    font-weight: 850;
+  }
+
+  .lg-avg small {
+    margin-top: 3px;
+    color: var(--model-muted);
+    font-size: 9px;
+    font-weight: 500;
+  }
+
+  .lg-modeldesc {
+    display: -webkit-box;
+    min-height: 42px;
+    overflow: hidden;
+    margin: 14px 0 12px;
+    font-size: 12px;
+    line-height: 1.75;
+    opacity: .72;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .lg-modelmeta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  .lg-modelmeta span {
+    max-width: 100%;
+    overflow: hidden;
+    padding: 4px 8px;
+    border: 1px solid rgba(127,127,127,.1);
+    border-radius: 6px;
+    background: rgba(127,127,127,.055);
+    font-size: 10px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .lg-modelactions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 14px;
+    margin-top: 13px;
+    border-top: 1px solid var(--model-border);
+  }
+
+  .lg-source {
+    margin-right: auto;
+    font-size: 10px;
+    opacity: .55;
+  }
+
+  .lg-modelactions .lg-btn {
+    font-size: 11px;
+  }
+
+  /* =========================
+     GGUF 文件列表
+  ========================= */
+
   .lg-modelfiles {
-    margin-top: 12px;
     padding: 12px;
+    margin-top: 12px;
+    border: 1px solid var(--model-border);
     border-radius: 10px;
-    background: rgba(127, 127, 127, .06);
+    background: rgba(127,127,127,.045);
+  }
+
+  .lg-modelfiles > b {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 12px;
   }
 
   .lg-fileitem {
@@ -225,58 +799,535 @@ const metadata = { title: '模型广场' };
     flex-wrap: wrap;
     gap: 8px;
     padding: 10px 0;
-    border-bottom: 1px solid rgba(127, 127, 127, .15);
-    font-size: 12px;
+    border-bottom: 1px solid var(--model-border);
+    font-size: 11px;
   }
 
   .lg-fileitem:last-child {
     border-bottom: 0;
   }
 
+  .lg-fileitem span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    line-height: 1.6;
+  }
+
   .lg-fileitem a {
-    color: #2563eb;
-    font-weight: 650;
-    white-space: nowrap;
+    flex: 0 0 auto;
+    color: var(--model-accent);
+    font-weight: 750;
+    text-decoration: none;
   }
 
-  .lg-modelmeta {
+  .lg-fileitem a:hover {
+    text-decoration: underline;
+  }
+
+  /* =========================
+     用户观点与评分
+  ========================= */
+
+  .lg-votetitle {
     display: flex;
-    flex-wrap: wrap;
-    gap: 7px;
-    margin-top: 9px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 17px;
+    margin-bottom: 10px;
+    font-size: 12px;
+    font-weight: 800;
   }
 
-  .lg-modelmeta span {
-    padding: 4px 8px;
-    border-radius: 6px;
-    background: rgba(127, 127, 127, .08);
-    font-size: 11px;
+  .lg-votetitle small {
+    color: var(--model-muted);
+    font-size: 10px;
+    font-weight: 500;
   }
 
-  .lg-modelcard .lg-modeldesc {
+  .lg-opinion {
+    padding: 11px;
+    margin: 8px 0;
+    border: 1px solid var(--model-border);
+    border-radius: 9px;
+    background: rgba(127,127,127,.035);
+  }
+
+  .lg-opinion p {
+    margin: 0 0 9px;
+    font-size: 12px;
+    line-height: 1.7;
     overflow-wrap: anywhere;
   }
 
-  .lg-error {
+  .lg-opfoot {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 9px;
+  }
+
+  .lg-agree,
+  .lg-del {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 7px;
+    border: 1px solid var(--model-border);
+    border-radius: 6px;
+    background: transparent;
+    font-size: 10px;
+    cursor: pointer;
+  }
+
+  .lg-agree.is-selected {
+    border-color: rgba(99,102,241,.35);
+    background: var(--model-accent-soft);
+    color: var(--model-accent);
+  }
+
+  .lg-agree .lg-ico,
+  .lg-del .lg-ico {
+    width: 13px;
+    height: 13px;
+  }
+
+  .lg-optag {
+    padding: 3px 7px;
+    border-radius: 5px;
+    background: var(--model-accent-soft);
+    color: var(--model-accent);
+    font-size: 10px;
+  }
+
+  .lg-author {
+    margin-left: auto;
+    font-size: 10px;
+    opacity: .5;
+  }
+
+  .lg-del {
+    padding: 4px;
+    color: #ef4444;
+  }
+
+  .lg-voteform {
+    margin-top: 12px;
+  }
+
+  .lg-voteform textarea {
+    display: block;
+    width: 100%;
+    min-height: 76px;
+    resize: vertical;
+    padding: 10px 11px;
+    border: 1px solid var(--model-border);
+    border-radius: 9px;
+    outline: none;
+    background: transparent;
+    font-size: 12px;
+    line-height: 1.6;
+    transition: border-color .2s, box-shadow .2s;
+  }
+
+  .lg-voteform textarea:focus {
+    border-color: var(--model-accent);
+    box-shadow: 0 0 0 3px var(--model-accent-soft);
+  }
+
+  .lg-formrow {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .lg-formrow select {
+    max-width: 130px;
+    height: 32px;
+    padding: 0 7px;
+    border: 1px solid var(--model-border);
+    border-radius: 7px;
+    background: var(--model-card);
+    font-size: 10px;
+  }
+
+  .lg-count {
+    margin-right: auto;
+    font-size: 10px;
+    opacity: .5;
+  }
+
+  .lg-stars {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 3px;
+    margin-top: 9px;
+  }
+
+  .lg-star {
+    padding: 2px;
+    border: 0;
+    background: transparent;
+    color: #aaa;
+    font-size: 20px;
+    cursor: pointer;
+    transition: transform .15s, color .15s;
+  }
+
+  .lg-star:hover {
+    transform: scale(1.2);
+  }
+
+  .lg-star.is-on {
+    color: #f5ad24;
+  }
+
+  .lg-stars small {
+    margin-left: 7px;
+    font-size: 10px;
+    opacity: .55;
+  }
+
+  /* =========================
+     空状态和分页
+  ========================= */
+
+  .lg-models-page .lg-empty {
+    padding: 23px 15px;
+    border: 1px dashed var(--model-border);
+    border-radius: 11px;
+    background: rgba(127,127,127,.025);
+    color: var(--model-muted);
+    font-size: 12px;
+    line-height: 1.8;
+    text-align: center;
+  }
+
+  .lg-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 17px;
+    margin: 25px 0;
+    font-size: 12px;
+  }
+
+  .lg-pagination button {
+    min-width: 75px;
+  }
+
+  .lg-pagination button:disabled {
+    opacity: .35;
+    cursor: not-allowed;
+  }
+
+  /* =========================
+     社区说明
+  ========================= */
+
+  .lg-community-panel {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 22px;
+    margin-top: 30px;
+    border: 1px solid var(--model-border);
+    border-radius: 15px;
+    background:
+      linear-gradient(120deg, rgba(99,102,241,.07), transparent 70%),
+      var(--model-card);
+  }
+
+  .lg-community-icon {
+    display: grid;
+    width: 43px;
+    height: 43px;
+    flex: 0 0 auto;
+    place-items: center;
+    border-radius: 12px;
+    background: var(--model-accent-soft);
+    color: var(--model-accent);
+    font-size: 23px;
+  }
+
+  .lg-community-content {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .lg-community-content h2 {
+    margin: 5px 0 7px;
+    font-size: 17px;
+    font-weight: 800;
+  }
+
+  .lg-community-content > p {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.8;
+    opacity: .68;
+  }
+
+  .lg-community-bottom {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 13px;
+  }
+
+  .lg-community-note {
+    margin-top: 12px !important;
+    font-size: 10px !important;
+    opacity: .45 !important;
+  }
+
+  /* =========================
+     错误提示
+  ========================= */
+
+  .lg-models-page .lg-error {
     color: #dc2626;
+    font-size: 11px;
+    line-height: 1.7;
   }
 
-  .lg-muted {
-    opacity: .65;
-  }
+  /* =========================
+     平板适配
+  ========================= */
 
-  @media (max-width: 760px) {
-    .lg-hot-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+  @media (max-width: 900px) {
+    .lg-models-page .lg-hero {
+      padding: 29px;
     }
-  }
 
-  @media (max-width: 480px) {
-    .lg-hot-grid {
+    .lg-hero-decoration {
+      right: 7%;
+      opacity: .7;
+    }
+
+    .lg-modelgrid {
       grid-template-columns: 1fr;
     }
+
+    .lg-toolbar {
+      grid-template-columns: minmax(0, 1fr) 150px 150px;
+    }
+  }
+
+  /* =========================
+     手机适配
+  ========================= */
+
+  @media (max-width: 600px) {
+    .lg-models-page {
+      padding-bottom: 30px;
+    }
+
+    .lg-models-page .lg-hero {
+      display: block;
+      min-height: 0;
+      padding: 25px 20px;
+      margin-bottom: 25px;
+      border-radius: 16px;
+    }
+
+    .lg-hero h1 {
+      font-size: 34px;
+    }
+
+    .lg-hero .lg-sub {
+      max-width: 100%;
+      font-size: 12px;
+    }
+
+    .lg-hero-decoration {
+      top: 25px;
+      right: -50px;
+      width: 130px;
+      height: 130px;
+      transform: none;
+      opacity: .3;
+    }
+
+    .lg-orbit-core {
+      width: 54px;
+      height: 54px;
+      border-radius: 17px;
+      font-size: 20px;
+    }
+
+    .lg-refresh-btn {
+      margin-top: 19px;
+    }
+
+    .lg-section-heading h2 {
+      font-size: 19px;
+    }
+
+    .lg-section-badge {
+      padding: 7px 9px;
+      font-size: 10px;
+    }
+
+    .lg-hot-grid {
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .lg-hot-card {
+      padding: 15px;
+    }
+
+    .lg-hot-card p {
+      min-height: 0;
+    }
+
+    .lg-status-panel {
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 13px;
+      padding: 14px;
+      margin-bottom: 25px;
+    }
+
+    .lg-status-divider {
+      width: 100%;
+      height: 1px;
+    }
+
+    .lg-status-item {
+      width: 100%;
+    }
+
+    .lg-toolbar {
+      grid-template-columns: 1fr 1fr;
+      padding: 10px;
+      gap: 8px;
+    }
+
+    .lg-search-wrap {
+      grid-column: 1 / -1;
+    }
+
+    .lg-toolbar input,
+    .lg-toolbar select {
+      height: 42px;
+      font-size: 11px;
+    }
+
+    .lg-modelgrid {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .lg-models-page .lg-modelcard {
+      padding: 15px;
+    }
+
+    .lg-modelactions {
+      gap: 7px;
+    }
+
+    .lg-modelactions .lg-btn {
+      padding-inline: 9px;
+    }
+
+    .lg-community-panel {
+      gap: 11px;
+      padding: 16px;
+      margin-top: 23px;
+    }
+
+    .lg-community-icon {
+      width: 36px;
+      height: 36px;
+      font-size: 19px;
+    }
+
+    .lg-community-content h2 {
+      font-size: 15px;
+    }
+
+    .lg-community-bottom {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+
+    .lg-fileitem {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+
+    .lg-fileitem a {
+      padding: 4px 0;
+    }
+  }
+
+  /* 减少动态效果偏好 */
+  @media (prefers-reduced-motion: reduce) {
+    .lg-models-page *,
+    .lg-models-page *::before,
+    .lg-models-page *::after {
+      scroll-behavior: auto !important;
+      animation-duration: .01ms !important;
+      transition-duration: .01ms !important;
+    }
+  }
+</style><style>
+  /* 第二批补充：通用卡片和按钮样式 */
+
+  .lg-models-page .lg-card {
+    min-width: 0;
+    border: 1px solid var(--model-border);
+    border-radius: 14px;
+    background: var(--model-card);
+  }
+
+  .lg-models-page .lg-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 35px;
+    padding: 7px 12px;
+    border: 1px solid var(--model-border);
+    border-radius: 8px;
+    background: var(--model-card);
+    color: inherit;
+    font-size: 12px;
+    font-weight: 650;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .lg-models-page .lg-btn.is-sm {
+    min-height: 30px;
+    padding: 5px 9px;
+    font-size: 11px;
+  }
+
+  .lg-models-page .lg-btn.is-primary {
+    border-color: var(--model-accent);
+    background: var(--model-accent);
+    color: #fff;
+  }
+
+  .lg-models-page .lg-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 8px;
+    border: 1px solid rgba(99,102,241,.2);
+    border-radius: 6px;
+    background: var(--model-accent-soft);
+    color: var(--model-accent);
+    font-size: 10px;
   }
 </style>
+
 <script>
   type Opinion = {
     id: string;
