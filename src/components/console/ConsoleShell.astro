@@ -27,7 +27,12 @@ for (const g of consoleNav) {
 }
 
 const navIndex = consoleNav.flatMap((g) =>
-  g.items.map((it) => ({ text: it.text, href: it.href, group: g.title, external: !!it.external }))
+  g.items.map((it) => ({
+    text: it.text,
+    href: it.href,
+    group: g.title,
+    external: !!it.external,
+  }))
 );
 
 const year = new Date().getFullYear();
@@ -62,10 +67,22 @@ const year = new Date().getFullYear();
 
   <aside class="lg-side" id="lg-side" aria-label="主导航">
     <a class="lg-brand" href="/">
-      <div class="lg-logo">凉</div>
-      <div><b>凉宫数据</b><small>LIANGGONG CLOUD</small></div>
+      <img
+        class="lg-logo"
+        src="/lg.png"
+        alt="凉宫数据 Logo"
+        width="32"
+        height="32"
+        style="background:transparent;object-fit:contain;"
+      />
+      <div>
+        <b>凉宫数据</b>
+        <small>LIANGGONG CLOUD</small>
+      </div>
     </a>
+
     <div class="lg-space"><i></i>个人工作空间</div>
+
     <nav class="lg-nav">
       {consoleNav.map((g) => (
         <>
@@ -88,7 +105,6 @@ const year = new Date().getFullYear();
       ))}
     </nav>
 
-    <!-- 左下角账户入口：访客点击进入登录，登录后进入账号页面 -->
     <a
       class="lg-user"
       id="lg-user-link"
@@ -112,13 +128,22 @@ const year = new Date().getFullYear();
       <button class="lg-iconbtn lg-menu-btn" id="lg-menu" aria-label="打开导航菜单" type="button">
         <svg class="lg-ico"><use href="#lg-i-menu"></use></svg>
       </button>
+
       <div class="lg-crumb">控制台　/　<b>{crumb}</b></div>
+
       <div class="lg-search" role="search">
         <svg class="lg-ico"><use href="#lg-i-search"></use></svg>
-        <input id="lg-gsearch" type="search" autocomplete="off" placeholder="搜索页面、文章或模型…" aria-label="全局搜索" />
+        <input
+          id="lg-gsearch"
+          type="search"
+          autocomplete="off"
+          placeholder="搜索页面、文章或模型…"
+          aria-label="全局搜索"
+        />
         <kbd>/</kbd>
         <div class="lg-results" id="lg-results" role="listbox"></div>
       </div>
+
       <button class="lg-iconbtn" id="lg-theme" aria-label="切换深色模式" type="button">
         <svg class="lg-ico"><use href="#lg-i-moon"></use></svg>
       </button>
@@ -137,26 +162,40 @@ const year = new Date().getFullYear();
       </nav>
     </footer>
   </div>
+
   <div class="lg-toast" id="lg-toast" role="status" aria-live="polite"></div>
 </div>
 
 <script id="lg-nav-data" type="application/json" is:inline set:html={JSON.stringify(navIndex)} />
 
 <script>
-  type NavItem = { text: string; href: string; group: string; external: boolean };
-  type SiteItem = { title: string; url: string; description?: string; content?: string };
+  type NavItem = {
+    text: string;
+    href: string;
+    group: string;
+    external: boolean;
+  };
+
+  type SiteItem = {
+    title: string;
+    url: string;
+    description?: string;
+    content?: string;
+  };
 
   let siteIndex: SiteItem[] | null = null;
   const base = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
 
   async function loadSite(): Promise<SiteItem[]> {
     if (siteIndex) return siteIndex;
+
     try {
       const res = await fetch(base + 'search.json');
       siteIndex = res.ok ? await res.json() : [];
     } catch {
       siteIndex = [];
     }
+
     return siteIndex as SiteItem[];
   }
 
@@ -174,7 +213,7 @@ const year = new Date().getFullYear();
         method: 'GET',
         credentials: 'same-origin',
         cache: 'no-store',
-        headers: { 'Accept': 'application/json' },
+        headers: { Accept: 'application/json' },
       });
 
       if (!response.ok) throw new Error('账号状态读取失败');
@@ -219,8 +258,8 @@ const year = new Date().getFullYear();
         linkEl.title = authenticated ? '管理个人账户' : '点击登录';
       }
 
-      // 同步到全局用户容器，供其他组件读取
       const globalUser = document.getElementById('global-user');
+
       if (globalUser) {
         globalUser.dataset.username = username;
         globalUser.dataset.avatar = avatar;
@@ -234,8 +273,11 @@ const year = new Date().getFullYear();
     } catch (error) {
       console.error('读取账号状态失败:', error);
       nameEl.textContent = '访客';
+
       if (statusEl) statusEl.textContent = '点击登录';
+
       avatarEl.textContent = '访';
+
       if (linkEl) linkEl.href = '/auth/';
     }
   }
@@ -245,41 +287,64 @@ const year = new Date().getFullYear();
     if (!app) return;
 
     // 抽屉菜单
-    document.getElementById('lg-menu')?.addEventListener('click', () => app.classList.add('is-nav-open'));
-    document.getElementById('lg-mask')?.addEventListener('click', () => app.classList.remove('is-nav-open'));
+    document.getElementById('lg-menu')?.addEventListener('click', () => {
+      app.classList.add('is-nav-open');
+    });
 
-    // 深色模式：沿用站点的 html.dark + localStorage.theme
+    document.getElementById('lg-mask')?.addEventListener('click', () => {
+      app.classList.remove('is-nav-open');
+    });
+
+    // 深色模式
     const themeBtn = document.getElementById('lg-theme');
+
     const syncIcon = () => {
       const dark = document.documentElement.classList.contains('dark');
-      themeBtn?.querySelector('use')?.setAttribute('href', dark ? '#lg-i-sun' : '#lg-i-moon');
-      themeBtn?.setAttribute('aria-label', dark ? '切换浅色模式' : '切换深色模式');
+
+      themeBtn?.querySelector('use')?.setAttribute(
+        'href',
+        dark ? '#lg-i-sun' : '#lg-i-moon'
+      );
+
+      themeBtn?.setAttribute(
+        'aria-label',
+        dark ? '切换浅色模式' : '切换深色模式'
+      );
     };
+
     syncIcon();
+
     themeBtn?.addEventListener('click', () => {
       const dark = document.documentElement.classList.toggle('dark');
+
       try {
         localStorage.theme = dark ? 'dark' : 'light';
       } catch {
-        /* 隐私模式下忽略 */
+        // 隐私模式下忽略
       }
+
       syncIcon();
     });
 
     // 获取真实登录状态
     syncAccount();
 
-    // 搜索
+    // 全局搜索
     const input = document.getElementById('lg-gsearch') as HTMLInputElement | null;
     const box = document.getElementById('lg-results');
+
     if (!input || !box) return;
 
     let navItems: NavItem[] = [];
+
     try {
-      navItems = JSON.parse(document.getElementById('lg-nav-data')?.textContent || '[]');
+      navItems = JSON.parse(
+        document.getElementById('lg-nav-data')?.textContent || '[]'
+      );
     } catch {
       navItems = [];
     }
+
     let sel = -1;
 
     const close = () => {
@@ -287,60 +352,115 @@ const year = new Date().getFullYear();
       sel = -1;
     };
 
-    const render = (rows: { title: string; sub: string; href: string; external?: boolean }[]) => {
+    const render = (
+      rows: {
+        title: string;
+        sub: string;
+        href: string;
+        external?: boolean;
+      }[]
+    ) => {
       box.textContent = '';
+
       if (!rows.length) {
         const n = document.createElement('div');
         n.className = 'lg-none';
         n.textContent = '没有找到相关内容';
         box.appendChild(n);
       }
+
       rows.forEach((r) => {
         const a = document.createElement('a');
         a.href = r.href;
+
         if (r.external) {
           a.target = '_blank';
           a.rel = 'noopener';
         }
+
         const t = document.createElement('span');
         t.textContent = r.title;
+
         const s = document.createElement('small');
         s.textContent = r.sub;
+
         a.append(t, s);
         box.appendChild(a);
       });
+
       box.classList.add('is-open');
       sel = -1;
     };
 
     const run = async () => {
       const q = input.value.trim().toLowerCase();
+
       if (!q) return close();
-      const rows: { title: string; sub: string; href: string; external?: boolean }[] = [];
+
+      const rows: {
+        title: string;
+        sub: string;
+        href: string;
+        external?: boolean;
+      }[] = [];
+
       navItems
-        .filter((n) => n.text.toLowerCase().includes(q) || n.group.toLowerCase().includes(q))
-        .forEach((n) => rows.push({ title: n.text, sub: n.group, href: n.href, external: n.external }));
+        .filter((n) =>
+          n.text.toLowerCase().includes(q) ||
+          n.group.toLowerCase().includes(q)
+        )
+        .forEach((n) => {
+          rows.push({
+            title: n.text,
+            sub: n.group,
+            href: n.href,
+            external: n.external,
+          });
+        });
+
       const site = await loadSite();
+
       if (input.value.trim().toLowerCase() !== q) return;
+
       site
-        .filter((p) => `${p.title} ${p.description || ''} ${p.content || ''}`.toLowerCase().includes(q))
+        .filter((p) =>
+          `${p.title} ${p.description || ''} ${p.content || ''}`
+            .toLowerCase()
+            .includes(q)
+        )
         .slice(0, 8)
         .forEach((p) => {
           if (!rows.some((r) => r.href === p.url)) {
-            rows.push({ title: p.title, sub: (p.description || p.url).slice(0, 60), href: p.url });
+            rows.push({
+              title: p.title,
+              sub: (p.description || p.url).slice(0, 60),
+              href: p.url,
+            });
           }
         });
+
       render(rows.slice(0, 10));
     };
 
     input.addEventListener('input', run);
+
     input.addEventListener('keydown', (e) => {
-      const links = Array.from(box.querySelectorAll<HTMLAnchorElement>('a'));
+      const links = Array.from(
+        box.querySelectorAll<HTMLAnchorElement>('a')
+      );
+
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
         if (!links.length) return;
+
         e.preventDefault();
-        sel = (sel + (e.key === 'ArrowDown' ? 1 : -1) + links.length) % links.length;
-        links.forEach((l, i) => l.classList.toggle('is-sel', i === sel));
+
+        sel =
+          (sel + (e.key === 'ArrowDown' ? 1 : -1) + links.length) %
+          links.length;
+
+        links.forEach((l, i) => {
+          l.classList.toggle('is-sel', i === sel);
+        });
       } else if (e.key === 'Enter') {
         const target = links[sel >= 0 ? sel : 0];
         if (target) target.click();
@@ -349,24 +469,36 @@ const year = new Date().getFullYear();
         input.blur();
       }
     });
-    input.addEventListener('blur', () => setTimeout(close, 150));
+
+    input.addEventListener('blur', () => {
+      setTimeout(close, 150);
+    });
   }
 
   // 只绑定一次的全局快捷键
   const w = window as unknown as { __lgBound?: boolean };
+
   if (!w.__lgBound) {
     w.__lgBound = true;
+
     document.addEventListener('keydown', (e) => {
       const el = document.activeElement as HTMLElement | null;
       const typing = el && /INPUT|TEXTAREA|SELECT/.test(el.tagName);
+
       if (e.key === '/' && !typing) {
         const i = document.getElementById('lg-gsearch');
+
         if (i) {
           e.preventDefault();
           i.focus();
         }
       }
-      if (e.key === 'Escape') document.querySelector('[data-lg-app]')?.classList.remove('is-nav-open');
+
+      if (e.key === 'Escape') {
+        document
+          .querySelector('[data-lg-app]')
+          ?.classList.remove('is-nav-open');
+      }
     });
   }
 
