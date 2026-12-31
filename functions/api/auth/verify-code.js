@@ -1,5 +1,3 @@
-
-const CODE_EXPIRES = 5 * 60;
 const MAX_ATTEMPTS = 5;
 
 function json(data, status = 200) {
@@ -37,19 +35,13 @@ function safeEqual(a, b) {
 
 export async function onRequestPost({ request, env }) {
   if (!env.DB || !env.AUTH_JWT_SECRET) {
-    return json({
-      success: false,
-      message: "服务配置不完整",
-    }, 500);
+    return json({ success: false, message: "服务配置不完整" }, 500);
   }
 
   const origin = request.headers.get("Origin");
 
   if (origin && origin !== new URL(request.url).origin) {
-    return json({
-      success: false,
-      message: "请求来源不合法",
-    }, 403);
+    return json({ success: false, message: "请求来源不合法" }, 403);
   }
 
   let body;
@@ -57,10 +49,7 @@ export async function onRequestPost({ request, env }) {
   try {
     body = await request.json();
   } catch {
-    return json({
-      success: false,
-      message: "请求数据格式错误",
-    }, 400);
+    return json({ success: false, message: "请求数据格式错误" }, 400);
   }
 
   const email = typeof body.email === "string"
@@ -71,61 +60,48 @@ export async function onRequestPost({ request, env }) {
     ? body.code.trim()
     : "";
 
-  const purpose = body.purpose;
+  if (body.purpose !== "register") {
+    return json({ success: false, message: "暂不支持该验证码用途" }, 400);
+  }
 
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
-    return json({
-      success: false,
-      message: "邮箱地址格式不正确",
-    }, 400);
+  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return json({ success: false, message: "邮箱地址格式不正确" }, 400);
   }
 
   if (!/^\d{6}$/.test(code)) {
-    return json({
-      success: false,
-      message: "请输入正确的 6 位验证码",
-    }, 400);
-  }
-
-  // 目前只开放注册验证码核验
-  if (purpose !== "register") {
-    return json({
-      success: false,
-      message: "暂不支持该验证码用途",
-    }, 400);
+    return json({ success: false, message: "请输入正确的 6 位验证码" }, 400);
   }
 
   try {
     const now = Math.floor(Date.now() / 1000);
 
     const record = await env.DB.prepare(`
-      SELECT id, code_hash, expires_at, attempts, used_at
+      SELECT id, code_hash, expires_at, attempts, used_at, verified_at
       FROM email_verification_codes
       WHERE email_key = ?
-        AND purpose = ?
+        AND purpose = 'register'
       ORDER BY created_at DESC
       LIMIT 1
-    `).bind(email, purpose).first();
+    `).bind(email).first();
 
     if (!record) {
-      return json({
-        success: false,
-        message: "请先获取验证码",
-      }, 404);
+      return json({ success: false, message: "请先获取验证码" }, 404);
     }
 
     if (record.used_at !== null) {
-      return json({
-        success: false,
-        message: "验证码已经使用，请重新获取",
-      }, 400);
+      return json({ success: false, message: "验证码已经使用，请重新获取" }, 400);
     }
 
     if (record.expires_at <= now) {
+      return json({ success: false, message: "验证码已过期，请重新获取" }, 400);
+    }
+
+    if (record.verified_at !== null) {
       return json({
-        success: false,
-        message: "验证码已过期，请重新获取",
-      }, 400);
+        success: true,
+        message: "邮箱已经验证，请继续注册",
+        email,
+      });
     }
 
     if (record.attempts >= MAX_ATTEMPTS) {
@@ -142,11 +118,12 @@ export async function onRequestPost({ request, env }) {
     );
 
     if (!safeEqual(inputHash, record.code_hash)) {
-      const result = await env.DB.prepare(`
+      await env.DB.prepare(`
         UPDATE email_verification_codes
         SET attempts = attempts + 1
         WHERE id = ?
           AND used_at IS NULL
+          AND verified_at IS NULL
           AND expires_at > ?
           AND attempts < ?
       `).bind(record.id, now, MAX_ATTEMPTS).run();
@@ -168,12 +145,13 @@ export async function onRequestPost({ request, env }) {
       }, attempts >= MAX_ATTEMPTS ? 429 : 400);
     }
 
-    // 原子更新，防止同一验证码被重复使用
+    // 验证成功：标记 verified_at，暂不消费验证码
     const result = await env.DB.prepare(`
       UPDATE email_verification_codes
-      SET used_at = ?
+      SET verified_at = ?
       WHERE id = ?
         AND used_at IS NULL
+        AND verified_at IS NULL
         AND expires_at > ?
         AND attempts < ?
     `).bind(now, record.id, now, MAX_ATTEMPTS).run();
@@ -181,13 +159,13 @@ export async function onRequestPost({ request, env }) {
     if (!result.meta || result.meta.changes !== 1) {
       return json({
         success: false,
-        message: "验证码已失效或已经使用",
+        message: "验证码状态已变化，请重新获取",
       }, 400);
     }
 
     return json({
       success: true,
-      message: "验证码验证成功",
+      message: "邮箱验证成功，请继续注册",
       email,
     });
 
