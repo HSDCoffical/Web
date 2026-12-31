@@ -3,7 +3,14 @@ import Layout from '~/layouts/PageLayout.astro';
 
 export function getStaticPaths() {
   const pages = [
-    { slug: 'network', eyebrow: 'LIANGGONG AI NETWORK', title: 'AI Network', sub: '将本地运行的模型安全连接到平台，并通过统一 API 提供调用。', h: '本地模型网络', p: '部署者在 Windows 设备运行模型，客户端主动建立安全连接；使用者通过统一 API 调用已授权的在线节点。' },
+    {
+      slug: 'network',
+      eyebrow: 'LIANGGONG AI NETWORK',
+      title: 'AI Network',
+      sub: '连接本地模型与云端应用，构建开放的 AI 模型网络。',
+      h: '本地模型网络',
+      p: '通过部署节点，让本地运行的模型能够被授权用户调用。',
+    },
     { slug: 'nodes', eyebrow: 'NODE MANAGEMENT', title: '部署节点', sub: '', h: '暂时没有部署节点', p: '未来展示节点在线状态、设备信息、运行模型与共享权限。' },
     { slug: 'mymodels', eyebrow: 'MY MODELS', title: '我的模型', sub: '', h: '尚未添加模型', p: '你添加或部署的模型会显示在这里。' },
     { slug: 'api', eyebrow: 'DEVELOPER PLATFORM', title: 'API 管理', sub: '', h: 'API 服务尚未开放', p: '正式上线后展示 API Endpoint、请求量、延迟、错误率和模型路由信息。' },
@@ -13,7 +20,11 @@ export function getStaticPaths() {
     { slug: 'compare', eyebrow: 'MODEL EVALUATION', title: '模型对比', sub: '', h: '模型对比工具规划中', p: '未来支持同一问题并排对比多个模型的回答。' },
     { slug: 'knowledge', eyebrow: 'KNOWLEDGE BASE', title: '文件与知识库', sub: '', h: '知识库功能规划中', p: '未来支持上传文件并用于问答。' },
   ];
-  return pages.map((page) => ({ params: { slug: page.slug }, props: { page } }));
+
+  return pages.map((page) => ({
+    params: { slug: page.slug },
+    props: { page },
+  }));
 }
 
 const { page } = Astro.props;
@@ -21,17 +32,574 @@ const metadata = { title: page.title };
 ---
 
 <Layout metadata={metadata}>
-  <div class="lg-content">
-    <div class="lg-head">
-      <div>
-        <div class="lg-eyebrow">{page.eyebrow}</div>
-        <h1>{page.title}</h1>
-        {page.sub && <div class="lg-sub">{page.sub}</div>}
+  {page.slug === 'network' ? (
+    <div class="lg-content network-page">
+      <div class="lg-head">
+        <div>
+          <div class="lg-eyebrow">LIANGGONG AI NETWORK</div>
+          <h1>AI Network</h1>
+          <div class="lg-sub">
+            连接本地模型与云端应用，构建开放的 AI 模型网络。
+          </div>
+        </div>
+        <span class="network-status">
+          <i></i>
+          网络控制台已就绪
+        </span>
+      </div>
+
+      <section class="network-hero lg-card">
+        <div class="network-hero-content">
+          <div class="network-kicker">LIANGGONG MODEL NETWORK</div>
+          <h2>让每一个模型，都有机会被连接。</h2>
+          <p>
+            将模型部署在你自己的设备上，通过网络接入层提供统一的
+            API 接口，让不同客户端能够调用已授权的模型服务。
+          </p>
+          <div class="network-actions">
+            <a class="lg-btn is-primary" href="/console/nodes">
+              管理部署节点
+            </a>
+            <a class="lg-btn" href="/models">
+              浏览模型广场
+            </a>
+          </div>
+        </div>
+
+        <div class="network-visual" aria-hidden="true">
+          <div class="network-orbit orbit-one"></div>
+          <div class="network-orbit orbit-two"></div>
+          <div class="network-center">AI</div>
+          <div class="network-node node-top">MODEL</div>
+          <div class="network-node node-left">LOCAL</div>
+          <div class="network-node node-right">API</div>
+          <div class="network-line line-one"></div>
+          <div class="network-line line-two"></div>
+          <div class="network-line line-three"></div>
+        </div>
+      </section>
+
+      <div class="network-section-title">
+        <div>
+          <h2>网络概览</h2>
+          <p>当前平台接入能力与服务状态</p>
+        </div>
+      </div>
+
+      <section class="network-stats">
+        <div class="lg-card network-stat">
+          <div class="network-stat-top">
+            <span>部署节点</span>
+            <span class="network-stat-icon">◇</span>
+          </div>
+          <strong>—</strong>
+          <small>节点服务尚未接入</small>
+        </div>
+
+        <div class="lg-card network-stat">
+          <div class="network-stat-top">
+            <span>在线模型</span>
+            <span class="network-stat-icon">◈</span>
+          </div>
+          <strong>—</strong>
+          <small>等待节点注册</small>
+        </div>
+
+        <div class="lg-card network-stat">
+          <div class="network-stat-top">
+            <span>API 请求</span>
+            <span class="network-stat-icon">↗</span>
+          </div>
+          <strong>—</strong>
+          <small>统计接口尚未接入</small>
+        </div>
+
+        <div class="lg-card network-stat">
+          <div class="network-stat-top">
+            <span>网络状态</span>
+            <span class="network-stat-icon">◎</span>
+          </div>
+          <strong class="network-state-text">准备中</strong>
+          <small>等待部署网络服务</small>
+        </div>
+      </section>
+
+      <div class="network-section-title">
+        <div>
+          <h2>网络接入架构</h2>
+          <p>部署者提供模型，使用者通过 API 调用</p>
+        </div>
+      </div>
+
+      <section class="network-architecture lg-card">
+        <div class="architecture-item">
+          <div class="architecture-icon">01</div>
+          <h3>模型部署者</h3>
+          <p>在自己的 Windows 或其他支持设备上运行模型。</p>
+          <span>本地模型运行</span>
+        </div>
+
+        <div class="architecture-arrow">→</div>
+
+        <div class="architecture-item">
+          <div class="architecture-icon">02</div>
+          <h3>网络接入层</h3>
+          <p>通过安全连接建立节点与平台之间的通信。</p>
+          <span>网络连接与路由</span>
+        </div>
+
+        <div class="architecture-arrow">→</div>
+
+        <div class="architecture-item">
+          <div class="architecture-icon">03</div>
+          <h3>API 使用者</h3>
+          <p>通过统一的 URL 和 API 密钥调用授权模型。</p>
+          <span>第三方客户端调用</span>
+        </div>
+      </section>
+
+      <div class="network-section-title">
+        <div>
+          <h2>快速开始</h2>
+          <p>了解如何加入凉宫数据 AI Network</p>
+        </div>
+      </div>
+
+      <section class="network-steps">
+        <div class="lg-card network-step">
+          <span class="step-number">01</span>
+          <h3>准备模型</h3>
+          <p>选择适合自己设备的模型文件，并确保本地推理环境能够正常运行。</p>
+          <a href="/models">前往模型广场 →</a>
+        </div>
+
+        <div class="lg-card network-step">
+          <span class="step-number">02</span>
+          <h3>部署节点</h3>
+          <p>安装节点程序，配置模型路径与网络接入参数。</p>
+          <a href="/console/nodes">查看部署节点 →</a>
+        </div>
+
+        <div class="lg-card network-step">
+          <span class="step-number">03</span>
+          <h3>接入 API</h3>
+          <p>节点完成注册与授权后，使用统一 API 地址连接兼容客户端。</p>
+          <a href="/console/api">查看 API 管理 →</a>
+        </div>
+      </section>
+
+      <section class="network-notice lg-card">
+        <div class="notice-icon">i</div>
+        <div>
+          <strong>当前开发状态</strong>
+          <p>
+            AI Network 控制台前端已建立，节点注册、心跳检测、远程连接、
+            API 转发及权限管理仍需后续开发。当前页面不会显示虚构的节点数据。
+          </p>
+        </div>
+      </section>
+    </div>
+  ) : (
+    <div class="lg-content">
+      <div class="lg-head">
+        <div>
+          <div class="lg-eyebrow">{page.eyebrow}</div>
+          <h1>{page.title}</h1>
+          {page.sub && <div class="lg-sub">{page.sub}</div>}
+        </div>
+      </div>
+      <div class="lg-card lg-placeholder">
+        <h2>{page.h}</h2>
+        <p>{page.p}</p>
       </div>
     </div>
-    <div class="lg-card lg-placeholder">
-      <h2>{page.h}</h2>
-      <p>{page.p}</p>
-    </div>
-  </div>
+  )}
 </Layout>
+
+<style>
+  .network-page {
+    max-width: 1550px;
+  }
+
+  .network-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border: 1px solid var(--lg-l);
+    border-radius: 8px;
+    background: var(--lg-p);
+    color: var(--lg-m);
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+  .network-status i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #d69b38;
+  }
+
+  .network-hero {
+    min-height: 260px;
+    padding: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 85% 50%, #3182e51c, transparent 34%),
+      var(--lg-p);
+  }
+
+  .network-hero-content {
+    max-width: 650px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .network-kicker {
+    color: var(--lg-b);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin-bottom: 15px;
+  }
+
+  .network-hero h2 {
+    font-size: clamp(23px, 3vw, 34px);
+    line-height: 1.35;
+    margin: 0 0 12px;
+    color: var(--lg-t);
+  }
+
+  .network-hero p {
+    font-size: 13px;
+    line-height: 1.9;
+    color: var(--lg-m);
+    max-width: 570px;
+    margin: 0;
+  }
+
+  .network-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 22px;
+  }
+
+  .network-visual {
+    width: 230px;
+    height: 190px;
+    flex: 0 0 230px;
+    position: relative;
+  }
+
+  .network-center {
+    position: absolute;
+    width: 65px;
+    height: 65px;
+    top: 62px;
+    left: 82px;
+    border-radius: 20px;
+    display: grid;
+    place-items: center;
+    color: white;
+    font-size: 22px;
+    font-weight: 800;
+    background: var(--lg-b);
+    box-shadow: 0 0 40px #1677ff55;
+    z-index: 2;
+  }
+
+  .network-orbit {
+    position: absolute;
+    border: 1px solid #3988e344;
+    border-radius: 50%;
+    transform: rotate(-25deg);
+  }
+
+  .orbit-one {
+    width: 190px;
+    height: 110px;
+    top: 40px;
+    left: 18px;
+  }
+
+  .orbit-two {
+    width: 145px;
+    height: 160px;
+    top: 15px;
+    left: 42px;
+  }
+
+  .network-node {
+    position: absolute;
+    z-index: 3;
+    padding: 6px 9px;
+    border: 1px solid var(--lg-l);
+    border-radius: 6px;
+    background: var(--lg-p);
+    color: var(--lg-t);
+    font-size: 9px;
+    font-weight: 750;
+  }
+
+  .node-top {
+    top: 5px;
+    left: 88px;
+  }
+
+  .node-left {
+    left: 0;
+    bottom: 22px;
+  }
+
+  .node-right {
+    right: 0;
+    bottom: 22px;
+  }
+
+  .network-line {
+    position: absolute;
+    height: 1px;
+    background: #3988e377;
+    transform-origin: left center;
+  }
+
+  .line-one {
+    width: 75px;
+    top: 53px;
+    left: 110px;
+    transform: rotate(90deg);
+  }
+
+  .line-two {
+    width: 78px;
+    top: 104px;
+    left: 35px;
+    transform: rotate(-20deg);
+  }
+
+  .line-three {
+    width: 78px;
+    top: 104px;
+    left: 115px;
+    transform: rotate(20deg);
+  }
+
+  .network-section-title {
+    margin: 26px 0 13px;
+  }
+
+  .network-section-title h2 {
+    font-size: 15px;
+    margin: 0 0 4px;
+  }
+
+  .network-section-title p {
+    font-size: 11px;
+    color: var(--lg-m);
+    margin: 0;
+  }
+
+  .network-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 13px;
+  }
+
+  .network-stat {
+    padding: 16px;
+    min-width: 0;
+  }
+
+  .network-stat-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: var(--lg-m);
+    font-size: 12px;
+  }
+
+  .network-stat-icon {
+    color: var(--lg-b);
+    font-size: 19px;
+  }
+
+  .network-stat strong {
+    display: block;
+    font-size: 25px;
+    margin: 12px 0 3px;
+  }
+
+  .network-stat small {
+    color: var(--lg-m);
+    font-size: 10px;
+  }
+
+  .network-stat .network-state-text {
+    font-size: 19px;
+  }
+
+  .network-architecture {
+    display: flex;
+    align-items: stretch;
+    justify-content: space-between;
+    padding: 23px;
+    gap: 14px;
+  }
+
+  .architecture-item {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .architecture-icon {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border-radius: 9px;
+    background: color-mix(in srgb, var(--lg-b) 12%, transparent);
+    color: var(--lg-b);
+    font-size: 11px;
+    font-weight: 800;
+  }
+
+  .architecture-item h3,
+  .network-step h3 {
+    font-size: 13px;
+    margin: 13px 0 7px;
+  }
+
+  .architecture-item p,
+  .network-step p {
+    color: var(--lg-m);
+    font-size: 11px;
+    line-height: 1.8;
+    margin: 0 0 12px;
+  }
+
+  .architecture-item > span {
+    color: var(--lg-b);
+    font-size: 10px;
+  }
+
+  .architecture-arrow {
+    align-self: center;
+    color: var(--lg-b);
+    font-size: 22px;
+  }
+
+  .network-steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 13px;
+  }
+
+  .network-step {
+    padding: 19px;
+  }
+
+  .step-number {
+    color: var(--lg-b);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+  }
+
+  .network-step a {
+    color: var(--lg-b);
+    font-size: 11px;
+    font-weight: 650;
+    text-decoration: none;
+  }
+
+  .network-notice {
+    display: flex;
+    gap: 12px;
+    padding: 17px;
+    margin-top: 15px;
+  }
+
+  .notice-icon {
+    width: 23px;
+    height: 23px;
+    flex: 0 0 23px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--lg-b) 13%, transparent);
+    color: var(--lg-b);
+    font-weight: 800;
+    font-size: 12px;
+  }
+
+  .network-notice strong {
+    font-size: 12px;
+  }
+
+  .network-notice p {
+    color: var(--lg-m);
+    font-size: 11px;
+    line-height: 1.8;
+    margin: 5px 0 0;
+  }
+
+  @media (max-width: 900px) {
+    .network-stats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .network-visual {
+      transform: scale(.85);
+      transform-origin: center right;
+      margin-right: -15px;
+    }
+  }
+
+  @media (max-width: 620px) {
+    .network-page {
+      padding: 20px 14px 32px;
+    }
+
+    .network-page .lg-head {
+      flex-direction: column;
+    }
+
+    .network-hero {
+      padding: 22px 18px;
+      min-height: auto;
+    }
+
+    .network-visual {
+      display: none;
+    }
+
+    .network-stats {
+      gap: 9px;
+    }
+
+    .network-stat {
+      padding: 13px;
+    }
+
+    .network-architecture {
+      flex-direction: column;
+      padding: 18px;
+    }
+
+    .architecture-arrow {
+      transform: rotate(90deg);
+      align-self: flex-start;
+      margin-left: 7px;
+    }
+
+    .network-steps {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
