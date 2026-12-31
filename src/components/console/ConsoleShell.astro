@@ -87,11 +87,24 @@ const year = new Date().getFullYear();
         </>
       ))}
     </nav>
-    <div class="lg-user">
+
+    <!-- 左下角账户入口：访客点击进入登录，登录后进入账号页面 -->
+    <a
+      class="lg-user"
+      id="lg-user-link"
+      href="/auth/"
+      aria-label="登录或管理个人账户"
+      title="登录或管理个人账户"
+      style="text-decoration:none;color:inherit;cursor:pointer"
+    >
       <div class="lg-avatar" data-lg-avatar>访</div>
-      <div><span data-lg-username>访客</span><small>个人账户</small></div>
-    </div>
+      <div>
+        <span data-lg-username>访客</span>
+        <small data-lg-user-status>点击登录</small>
+      </div>
+    </a>
   </aside>
+
   <div class="lg-mask" id="lg-mask"></div>
 
   <div class="lg-main">
@@ -147,6 +160,86 @@ const year = new Date().getFullYear();
     return siteIndex as SiteItem[];
   }
 
+  // 同步账号信息
+  async function syncAccount() {
+    const nameEl = document.querySelector<HTMLElement>('[data-lg-username]');
+    const avatarEl = document.querySelector<HTMLElement>('[data-lg-avatar]');
+    const statusEl = document.querySelector<HTMLElement>('[data-lg-user-status]');
+    const linkEl = document.getElementById('lg-user-link') as HTMLAnchorElement | null;
+
+    if (!nameEl || !avatarEl) return;
+
+    try {
+      const response = await fetch('/api/auth/me', {
+        method: 'GET',
+        credentials: 'same-origin',
+        cache: 'no-store',
+        headers: { 'Accept': 'application/json' },
+      });
+
+      if (!response.ok) throw new Error('账号状态读取失败');
+
+      const result = await response.json();
+
+      const authenticated = result.authenticated === true;
+      const user = result.user || {};
+
+      const username = authenticated
+        ? (user.username || '用户')
+        : '访客';
+
+      const avatar = authenticated
+        ? (user.avatar || '')
+        : '';
+
+      nameEl.textContent = username;
+
+      if (statusEl) {
+        statusEl.textContent = authenticated ? '个人账户' : '点击登录';
+      }
+
+      avatarEl.replaceChildren();
+
+      if (avatar) {
+        const img = document.createElement('img');
+        img.src = avatar;
+        img.alt = username;
+        img.loading = 'lazy';
+        avatarEl.appendChild(img);
+      } else {
+        avatarEl.textContent = username.slice(0, 1);
+      }
+
+      if (linkEl) {
+        linkEl.href = '/auth/';
+        linkEl.setAttribute(
+          'aria-label',
+          authenticated ? `管理账户：${username}` : '登录凉宫数据账户'
+        );
+        linkEl.title = authenticated ? '管理个人账户' : '点击登录';
+      }
+
+      // 同步到全局用户容器，供其他组件读取
+      const globalUser = document.getElementById('global-user');
+      if (globalUser) {
+        globalUser.dataset.username = username;
+        globalUser.dataset.avatar = avatar;
+        globalUser.dataset.authenticated = String(authenticated);
+        globalUser.dataset.userId = user.id || '';
+      }
+
+      document.dispatchEvent(new CustomEvent('auth:change', {
+        detail: { authenticated, user },
+      }));
+    } catch (error) {
+      console.error('读取账号状态失败:', error);
+      nameEl.textContent = '访客';
+      if (statusEl) statusEl.textContent = '点击登录';
+      avatarEl.textContent = '访';
+      if (linkEl) linkEl.href = '/auth/';
+    }
+  }
+
   function initShell() {
     const app = document.querySelector<HTMLElement>('[data-lg-app]');
     if (!app) return;
@@ -173,24 +266,8 @@ const year = new Date().getFullYear();
       syncIcon();
     });
 
-    // 登录用户（沿用 Layout 里写入的 #global-user）
-    const gu = document.getElementById('global-user');
-    const name = gu?.dataset.username || '访客';
-    const avatar = gu?.dataset.avatar || '';
-    const nameEl = document.querySelector('[data-lg-username]');
-    const avEl = document.querySelector<HTMLElement>('[data-lg-avatar]');
-    if (nameEl) nameEl.textContent = name;
-    if (avEl) {
-      if (avatar) {
-        const img = document.createElement('img');
-        img.src = avatar;
-        img.alt = name;
-        avEl.textContent = '';
-        avEl.appendChild(img);
-      } else {
-        avEl.textContent = name.slice(0, 1);
-      }
-    }
+    // 获取真实登录状态
+    syncAccount();
 
     // 搜索
     const input = document.getElementById('lg-gsearch') as HTMLInputElement | null;
@@ -244,7 +321,7 @@ const year = new Date().getFullYear();
         .filter((n) => n.text.toLowerCase().includes(q) || n.group.toLowerCase().includes(q))
         .forEach((n) => rows.push({ title: n.text, sub: n.group, href: n.href, external: n.external }));
       const site = await loadSite();
-      if (input.value.trim().toLowerCase() !== q) return; // 输入已变化
+      if (input.value.trim().toLowerCase() !== q) return;
       site
         .filter((p) => `${p.title} ${p.description || ''} ${p.content || ''}`.toLowerCase().includes(q))
         .slice(0, 8)
