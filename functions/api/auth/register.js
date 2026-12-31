@@ -180,10 +180,12 @@ export async function onRequestPost({ request, env }) {
     }, 201);
 
   } catch (error) {
-    // 不向客户端暴露数据库内部错误
+    console.error("用户注册异常：", error);
+
     return json({
       success: false,
-      message: "注册失败，服务器暂时无法处理请求。",
+      message: "注册失败。",
+      debug: String(error?.message || error),
     }, 500);
   }
 }
