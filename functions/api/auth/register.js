@@ -1,4 +1,4 @@
-const ITERATIONS = 310000;
+const ITERATIONS = 100000;
 const SALT_LENGTH = 16;
 const HASH_LENGTH = 32;
 
