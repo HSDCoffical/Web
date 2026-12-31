@@ -1,7 +1,7 @@
 const CLOUDMAIL_BASE_URL = "https://lianggongoffice.dpdns.org/api";
 
 const SENDER_ACCOUNT_ID = 1;
-const SENDER_EMAIL = "xuexiang@lianggongoffice.dpdns.org";
+const SENDER_EMAIL = "xuexiang@lianggongoffice.dpdns.org"; 
 
 /**
  * 通过 CloudMail 发送邮件
