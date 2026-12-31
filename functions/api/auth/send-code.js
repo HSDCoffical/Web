@@ -21,10 +21,7 @@ function randomCode() {
 }
 
 async function hashCode(email, code, secret) {
-  const data = new TextEncoder().encode(
-    `${email}:${code}:${secret}`
-  );
-
+  const data = new TextEncoder().encode(`${email}:${code}:${secret}`);
   const digest = await crypto.subtle.digest("SHA-256", data);
 
   return Array.from(new Uint8Array(digest))
@@ -33,90 +30,56 @@ async function hashCode(email, code, secret) {
 }
 
 export async function onRequestPost({ request, env }) {
-  if (!env.DB) {
-    return json({
-      success: false,
-      message: "数据库未配置",
-    }, 500);
-  }
-
-  if (!env.AUTH_JWT_SECRET) {
-    return json({
-      success: false,
-      message: "验证码安全配置缺失",
-    }, 500);
+  if (!env.DB || !env.AUTH_JWT_SECRET) {
+    return json({ success: false, message: "服务配置不完整" }, 500);
   }
 
   const origin = request.headers.get("Origin");
-
   if (origin && origin !== new URL(request.url).origin) {
-    return json({
-      success: false,
-      message: "请求来源不合法",
-    }, 403);
+    return json({ success: false, message: "请求来源不合法" }, 403);
   }
 
   let body;
-
   try {
     body = await request.json();
   } catch {
-    return json({
-      success: false,
-      message: "请求数据格式错误",
-    }, 400);
+    return json({ success: false, message: "请求数据格式错误" }, 400);
   }
 
-  const email =
-    typeof body.email === "string"
-      ? body.email.trim().toLowerCase()
-      : "";
+  const email = typeof body.email === "string"
+    ? body.email.trim().toLowerCase()
+    : "";
 
-  const purpose =
-    body.purpose === "login"
-      ? "login"
-      : "register";
+  if (body.purpose !== "register") {
+    return json({ success: false, message: "目前仅支持注册邮箱验证" }, 400);
+  }
 
-  if (
-    email.length > 254 ||
-    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
-  ) {
-    return json({
-      success: false,
-      message: "请输入正确的邮箱地址",
-    }, 400);
+  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return json({ success: false, message: "请输入正确的邮箱地址" }, 400);
   }
 
   try {
     const now = Math.floor(Date.now() / 1000);
 
-    // 登录验证码只允许发送给已注册且正常的用户
-    if (purpose === "login") {
-      const user = await env.DB.prepare(`
-        SELECT id
-        FROM users
-        WHERE username_key = ?
-          AND status = 'active'
-        LIMIT 1
-      `).bind(email).first();
+    // 检查邮箱是否已经绑定账号
+    const existing = await env.DB.prepare(`
+      SELECT id FROM users
+      WHERE email_key = ?
+      LIMIT 1
+    `).bind(email).first();
 
-      if (!user) {
-        return json({
-          success: false,
-          message: "该邮箱尚未绑定账号",
-        }, 404);
-      }
+    if (existing) {
+      return json({ success: false, message: "该邮箱已经注册" }, 409);
     }
 
-    // 检查 60 秒冷却时间
+    // 检查 60 秒发送冷却
     const recent = await env.DB.prepare(`
       SELECT created_at
       FROM email_verification_codes
-      WHERE email_key = ?
-        AND purpose = ?
+      WHERE email_key = ? AND purpose = 'register'
       ORDER BY created_at DESC
       LIMIT 1
-    `).bind(email, purpose).first();
+    `).bind(email).first();
 
     if (recent && now - recent.created_at < SEND_COOLDOWN) {
       return json({
@@ -126,14 +89,14 @@ export async function onRequestPost({ request, env }) {
       }, 429);
     }
 
-    // 检查每小时发送次数
+    // 每个邮箱每小时最多发送 5 次
     const countResult = await env.DB.prepare(`
       SELECT COUNT(*) AS total
       FROM email_verification_codes
       WHERE email_key = ?
-        AND purpose = ?
+        AND purpose = 'register'
         AND created_at > ?
-    `).bind(email, purpose, now - 3600).first();
+    `).bind(email, now - 3600).first();
 
     if ((countResult?.total || 0) >= MAX_SEND_PER_HOUR) {
       return json({
@@ -142,83 +105,50 @@ export async function onRequestPost({ request, env }) {
       }, 429);
     }
 
-    // 注册时检查邮箱是否已被使用
-    if (purpose === "register") {
-      const existing = await env.DB.prepare(`
-        SELECT id
-        FROM users
-        WHERE username_key = ?
-        LIMIT 1
-      `).bind(email).first();
-
-      if (existing) {
-        return json({
-          success: false,
-          message: "该邮箱已经注册",
-        }, 409);
-      }
-    }
-
     const code = randomCode();
-    const codeHash = await hashCode(
-      email,
-      code,
-      env.AUTH_JWT_SECRET
-    );
-
+    const codeHash = await hashCode(email, code, env.AUTH_JWT_SECRET);
     const id = crypto.randomUUID();
     const expiresAt = now + CODE_EXPIRES;
 
-    // 先保存验证码
+    // 先记录发送尝试，发送失败也保留记录以防止绕过频率限制
     await env.DB.prepare(`
       INSERT INTO email_verification_codes (
-        id,
-        email,
-        email_key,
-        code_hash,
-        purpose,
-        expires_at,
-        attempts,
-        used_at,
-        created_at
+        id, email, email_key, code_hash, purpose,
+        expires_at, attempts, used_at, verified_at,
+        used_by, created_at
       )
-      VALUES (?, ?, ?, ?, ?, ?, 0, NULL, ?)
+      VALUES (?, ?, ?, ?, 'register', ?, 0, NULL, NULL, NULL, ?)
     `).bind(
       id,
       email,
       email,
       codeHash,
-      purpose,
       expiresAt,
       now
     ).run();
 
-    // 发送邮件
     try {
       await sendCloudMail(env, {
         to: email,
         subject: "凉宫数据邮箱验证码",
-        text: `您的验证码是：${code}，5 分钟内有效，请勿向他人透露。`,
+        text: `您好！您的凉宫数据注册验证码是：${code}。验证码 5 分钟内有效，请勿向他人透露。`,
         html: `
-          <div style="max-width:560px;margin:30px auto;padding:28px;font-family:Arial,sans-serif;color:#333;border:1px solid #eee;border-radius:12px">
-            <h2 style="color:#2563eb">凉宫数据</h2>
-            <p>您好，您正在进行邮箱验证。</p>
-            <div style="margin:24px 0;padding:20px;background:#f5f7fb;border-radius:10px;text-align:center">
-              <div style="font-size:32px;font-weight:bold;letter-spacing:8px;color:#2563eb">${code}</div>
+          <div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;padding:28px;color:#263247">
+            <h2 style="margin-bottom:20px">凉宫数据 AI</h2>
+            <p>您好，您正在注册凉宫数据账号。</p>
+            <p>您的邮箱验证码是：</p>
+            <div style="font-size:32px;font-weight:bold;letter-spacing:8px;padding:18px;background:#f2f5fb;border-radius:8px;text-align:center;color:#356de5">
+              ${code}
             </div>
-            <p>验证码有效期为 5 分钟。</p>
-            <p style="color:#999;font-size:12px">如果这不是您本人的操作，请忽略此邮件。</p>
+            <p>验证码有效期为 5 分钟，请勿向他人透露。</p>
+            <p style="font-size:12px;color:#8994a5">如果这不是您本人的操作，请忽略此邮件。</p>
+            <hr style="border:0;border-top:1px solid #eee;margin-top:25px" />
+            <p style="font-size:12px;color:#8994a5">凉宫数据 · AI Platform</p>
           </div>
         `,
       });
     } catch (error) {
       console.error("验证码邮件发送失败", error);
-
-      await env.DB.prepare(`
-        DELETE FROM email_verification_codes
-        WHERE id = ?
-      `).bind(id).run();
-
       return json({
         success: false,
         message: "验证码邮件发送失败，请稍后重试",
@@ -231,13 +161,8 @@ export async function onRequestPost({ request, env }) {
       expiresIn: CODE_EXPIRES,
       cooldown: SEND_COOLDOWN,
     });
-
   } catch (error) {
-    console.error("验证码接口异常", error);
-
-    return json({
-      success: false,
-      message: "验证码服务暂时不可用",
-    }, 500);
+    console.error("验证码发送接口异常", error);
+    return json({ success: false, message: "验证码服务暂时不可用" }, 500);
   }
 }
