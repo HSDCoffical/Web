@@ -102,6 +102,12 @@
     .message.success{color:#198653;background:#eaf8f0}
     .message.info{color:#356de5;background:#edf3ff}
     .form-footer{color:var(--muted);font-size:10px;line-height:1.8;margin-top:15px;text-align:center}
+    .forgot-link-row{display:flex;justify-content:flex-end;margin:-4px 0 12px}
+    .forgot-link{border:0;padding:0;background:transparent;color:var(--primary);font-size:11px;cursor:pointer}
+    .forgot-link:hover{text-decoration:underline}
+    .back-login{display:inline-flex;border:0;padding:0;margin-bottom:17px;
+      background:transparent;color:var(--primary);font-size:12px;cursor:pointer}
+    .reset-tip{color:var(--muted);font-size:11px;line-height:1.8;margin-top:13px}
     .page-footer{color:var(--muted);font-size:10px;text-align:center;padding:17px}
     [hidden]{display:none!important}
     @media(max-width:900px){.sidebar{width:205px}.auth-grid{grid-template-columns:minmax(0,1fr) 340px}}
@@ -151,7 +157,7 @@
 
     <div class="main">
       <header class="topbar">
-        <div class="breadcrumb">控制台&nbsp; / &nbsp;<strong>账号认证</strong></div>
+        <div class="breadcrumb">控制台&nbsp; / &nbsp;<strong id="breadcrumb-title">账号认证</strong></div>
         <div class="top-actions">
           <button class="theme-btn" id="theme-toggle" type="button" aria-label="切换主题">◐</button>
           <a class="back-link" href="/console/network/">返回控制台 →</a>
@@ -181,13 +187,14 @@
           </section>
 
           <section class="auth-card">
-            <div class="tabs">
+            <div class="tabs" id="auth-tabs">
               <button class="tab active" id="login-tab" type="button">登录账号</button>
               <button class="tab" id="register-tab" type="button">创建账号</button>
             </div>
 
             <div id="message" class="message" role="status" aria-live="polite"></div>
 
+            <!-- 登录 -->
             <form id="login-form">
               <h2 class="form-title">欢迎回来</h2>
               <p class="form-subtitle">使用你的凉宫数据账号登录。</p>
@@ -204,10 +211,17 @@
                   autocomplete="current-password" required placeholder="请输入密码" />
               </div>
 
+              <div class="forgot-link-row">
+                <button class="forgot-link" id="forgot-password" type="button">
+                  忘记密码？
+                </button>
+              </div>
+
               <button class="submit" type="submit">登录控制台</button>
               <div class="form-footer">登录即表示你同意遵守凉宫数据平台使用规则。</div>
             </form>
 
+            <!-- 注册 -->
             <form id="register-form" hidden>
               <h2 class="form-title">创建账号</h2>
               <p class="form-subtitle">注册凉宫数据账号，开启个人 AI 工作空间。</p>
@@ -252,6 +266,53 @@
               <button class="submit" type="submit">创建账号</button>
               <div class="form-footer">验证码有效期为 5 分钟，请使用能够正常接收邮件的邮箱。</div>
             </form>
+
+            <!-- 忘记密码 / 重置密码 -->
+            <form id="reset-form" hidden>
+              <h2 class="form-title">重置密码</h2>
+              <p class="form-subtitle">通过注册邮箱验证身份，然后设置新的账号密码。</p>
+
+              <button class="back-login" id="back-login" type="button">
+                ← 返回登录
+              </button>
+
+              <div class="field">
+                <label for="reset-email">注册邮箱</label>
+                <input id="reset-email" name="email" type="email"
+                  autocomplete="email" required maxlength="254"
+                  placeholder="请输入注册账号时使用的邮箱" />
+              </div>
+
+              <div class="field">
+                <label for="reset-code">邮箱验证码</label>
+                <div class="code-row">
+                  <input id="reset-code" name="code" required inputmode="numeric"
+                    pattern="[0-9]{6}" maxlength="6" placeholder="6 位验证码" />
+                  <button class="send-code" id="send-reset-code" type="button">
+                    获取验证码
+                  </button>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="reset-password">新密码</label>
+                <input id="reset-password" name="password" type="password"
+                  autocomplete="new-password" required minlength="10" maxlength="128"
+                  placeholder="设置至少 10 位的新密码" />
+              </div>
+
+              <div class="field">
+                <label for="reset-confirm">确认新密码</label>
+                <input id="reset-confirm" name="confirm" type="password"
+                  autocomplete="new-password" required minlength="10" maxlength="128"
+                  placeholder="再次输入新密码" />
+              </div>
+
+              <button class="submit" type="submit">确认重置密码</button>
+              <div class="reset-tip">
+                验证码有效期为 5 分钟，最多尝试 5 次。重置成功后，原有登录凭证将失效。
+              </div>
+            </form>
           </section>
         </div>
       </main>
@@ -267,10 +328,13 @@
     const registerTab = $("register-tab");
     const loginForm = $("login-form");
     const registerForm = $("register-form");
+    const resetForm = $("reset-form");
     const message = $("message");
     const sendCodeButton = $("send-code");
+    const sendResetCodeButton = $("send-reset-code");
 
-    let cooldownTimer = null;
+    let registerCooldownTimer = null;
+    let resetCooldownTimer = null;
 
     function showMessage(text, type = "info") {
       message.textContent = text;
@@ -282,24 +346,59 @@
       message.className = "message";
     }
 
+    function showPageTitle(title, subtitle, breadcrumb) {
+      $("page-title").textContent = title;
+      $("page-subtitle").textContent = subtitle;
+      $("breadcrumb-title").textContent = breadcrumb;
+    }
+
     function switchTab(tab) {
       clearMessage();
 
       const isLogin = tab === "login";
+
       loginForm.hidden = !isLogin;
       registerForm.hidden = isLogin;
+      resetForm.hidden = true;
+      $("auth-tabs").hidden = false;
 
       loginTab.classList.toggle("active", isLogin);
       registerTab.classList.toggle("active", !isLogin);
 
-      $("page-title").textContent = isLogin ? "账号登录" : "创建账号";
-      $("page-subtitle").textContent = isLogin
-        ? "登录凉宫数据 AI 平台，继续使用你的模型与网络服务。"
-        : "注册凉宫数据账号，开启个人 AI 工作空间。";
+      showPageTitle(
+        isLogin ? "账号登录" : "创建账号",
+        isLogin
+          ? "登录凉宫数据 AI 平台，继续使用你的模型与网络服务。"
+          : "注册凉宫数据账号，开启个人 AI 工作空间。",
+        isLogin ? "账号登录" : "创建账号"
+      );
+    }
+
+    function showResetForm() {
+      clearMessage();
+      loginForm.hidden = true;
+      registerForm.hidden = true;
+      resetForm.hidden = false;
+      $("auth-tabs").hidden = true;
+
+      // 如果登录框里填写的是邮箱，则自动带入重置邮箱。
+      const loginValue = $("login-username").value.trim();
+      if (loginValue.includes("@") && !$("reset-email").value) {
+        $("reset-email").value = loginValue;
+      }
+
+      showPageTitle(
+        "重置密码",
+        "通过注册邮箱验证身份，重新设置你的账号密码。",
+        "忘记密码"
+      );
     }
 
     loginTab.addEventListener("click", () => switchTab("login"));
     registerTab.addEventListener("click", () => switchTab("register"));
+
+    $("forgot-password").addEventListener("click", showResetForm);
+    $("back-login").addEventListener("click", () => switchTab("login"));
 
     // 主题切换
     try {
@@ -354,6 +453,27 @@
       return result;
     }
 
+    function startCooldown(button, seconds, label) {
+      button.disabled = true;
+      let remaining = seconds;
+
+      button.textContent = `${remaining} 秒后重试`;
+
+      const timer = setInterval(() => {
+        remaining--;
+
+        if (remaining <= 0) {
+          clearInterval(timer);
+          button.disabled = false;
+          button.textContent = label;
+        } else {
+          button.textContent = `${remaining} 秒后重试`;
+        }
+      }, 1000);
+
+      return timer;
+    }
+
     // 登录
     loginForm.addEventListener("submit", async (event) => {
       event.preventDefault();
@@ -378,12 +498,12 @@
       }
     });
 
-    // 邮箱变化时，清除验证码输入，避免误用其他邮箱的验证码
+    // 注册邮箱变化时清空验证码
     $("reg-email").addEventListener("input", () => {
       $("reg-code").value = "";
     });
 
-    // 发送验证码
+    // 发送注册验证码
     sendCodeButton.addEventListener("click", async () => {
       clearMessage();
 
@@ -406,21 +526,12 @@
 
         showMessage("验证码已发送，请检查邮箱收件箱。", "success");
 
-        let remaining = 60;
-        sendCodeButton.textContent = `${remaining} 秒后重试`;
-
-        clearInterval(cooldownTimer);
-        cooldownTimer = setInterval(() => {
-          remaining--;
-
-          if (remaining <= 0) {
-            clearInterval(cooldownTimer);
-            sendCodeButton.disabled = false;
-            sendCodeButton.textContent = "重新获取验证码";
-          } else {
-            sendCodeButton.textContent = `${remaining} 秒后重试`;
-          }
-        }, 1000);
+        clearInterval(registerCooldownTimer);
+        registerCooldownTimer = startCooldown(
+          sendCodeButton,
+          60,
+          "重新获取验证码"
+        );
       } catch (error) {
         showMessage(error.message || "验证码发送失败", "error");
         sendCodeButton.disabled = false;
@@ -499,6 +610,110 @@
       } finally {
         button.disabled = false;
         button.textContent = "创建账号";
+      }
+    });
+
+    // 重置邮箱变化时清空验证码
+    $("reset-email").addEventListener("input", () => {
+      $("reset-code").value = "";
+    });
+
+    // 发送密码重置验证码
+    sendResetCodeButton.addEventListener("click", async () => {
+      clearMessage();
+
+      const email = $("reset-email").value.trim().toLowerCase();
+
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showMessage("请输入正确的注册邮箱", "error");
+        $("reset-email").focus();
+        return;
+      }
+
+      sendResetCodeButton.disabled = true;
+      sendResetCodeButton.textContent = "发送中…";
+
+      try {
+        const result = await postJSON("/api/auth/send-reset-code", {
+          email,
+        });
+
+        showMessage(
+          result.message || "如果该邮箱已注册且可用，验证码将发送到邮箱。",
+          "success"
+        );
+
+        clearInterval(resetCooldownTimer);
+        resetCooldownTimer = startCooldown(
+          sendResetCodeButton,
+          60,
+          "重新获取验证码"
+        );
+      } catch (error) {
+        showMessage(error.message || "验证码发送失败，请稍后重试", "error");
+        sendResetCodeButton.disabled = false;
+        sendResetCodeButton.textContent = "获取验证码";
+      }
+    });
+
+    // 重置密码
+    resetForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      clearMessage();
+
+      const email = $("reset-email").value.trim().toLowerCase();
+      const code = $("reset-code").value.trim();
+      const password = $("reset-password").value;
+      const confirm = $("reset-confirm").value;
+
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showMessage("请输入正确的注册邮箱", "error");
+        return;
+      }
+
+      if (!/^\d{6}$/.test(code)) {
+        showMessage("请输入 6 位邮箱验证码", "error");
+        return;
+      }
+
+      if (password.length < 10 || password.length > 128) {
+        showMessage("新密码长度必须为 10–128 位", "error");
+        return;
+      }
+
+      if (password !== confirm) {
+        showMessage("两次输入的新密码不一致", "error");
+        return;
+      }
+
+      const button = resetForm.querySelector(".submit");
+      button.disabled = true;
+      button.textContent = "正在重置密码…";
+
+      try {
+        const result = await postJSON("/api/auth/reset-password", {
+          email,
+          code,
+          password,
+        });
+
+        showMessage(
+          result.message || "密码重置成功，请使用新密码登录。",
+          "success"
+        );
+
+        resetForm.reset();
+        $("login-password").value = "";
+
+        setTimeout(() => {
+          switchTab("login");
+          showMessage("密码已重置，请使用新密码登录。", "success");
+        }, 1000);
+      } catch (error) {
+        showMessage(error.message || "密码重置失败，请稍后重试", "error");
+      } finally {
+        button.disabled = false;
+        button.textContent = "确认重置密码";
       }
     });
   </script>
