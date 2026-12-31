@@ -3,379 +3,403 @@ import Layout from '~/layouts/PageLayout.astro';
 import { getPermalink, getBlogPermalink } from '~/utils/permalinks';
 
 const metadata = {
-  title: '凉宫数据',
+  title: '总览',
   ignoreTitleTemplate: true,
 };
 
 const quick = [
-  { text: '模型广场', sub: '浏览公开 GGUF 模型', href: getPermalink('/models'), icon: 'cube' },
-  { text: '信息中心', sub: '平台文章与更新', href: getBlogPermalink(), icon: 'book' },
-  { text: '社区中心', sub: '讨论与反馈', href: 'https://hono-bbs-9qj.pages.dev', icon: 'message', external: true },
-  { text: '下载中心', sub: '应用与版本下载', href: getPermalink('/download'), icon: 'download' },
+  {
+    title: '在线 AI 聊天',
+    description: '开始与 AI 对话',
+    href: getPermalink('/console/chat'),
+    icon: 'chat',
+  },
+  {
+    title: '模型广场',
+    description: '发现和使用公开模型',
+    href: getPermalink('/models'),
+    icon: 'cube',
+  },
+  {
+    title: '部署节点',
+    description: '管理自己的 AI 节点',
+    href: getPermalink('/console/nodes'),
+    icon: 'server',
+  },
+  {
+    title: 'API 管理',
+    description: '管理接口与调用服务',
+    href: getPermalink('/console/api'),
+    icon: 'network',
+  },
 ];
 ---
 
 <Layout metadata={metadata}>
-  <div class="lg-content" data-lg-overview>
-    <div class="lg-head">
-      <div>
-        <div class="lg-eyebrow">LIANGGONG CLOUD CONSOLE</div>
-        <h1>总览</h1>
-        <div class="lg-sub">欢迎使用凉宫数据开放平台。这里展示当前已接入服务的真实状态。</div>
-      </div>
-      <a class="lg-btn is-primary" href={getPermalink('/models')}>探索模型 →</a>
-    </div>
+  <main class="overview" data-overview>
+    <section class="welcome">
+      <div class="welcome-label">LIANGGONG CLOUD CONSOLE</div>
 
-    <div class="lg-stats">
-      <div class="lg-card lg-stat">
-        <label>目录模型总数</label>
-        <div class="lg-value" id="lg-overview-model-count">读取中</div>
-        <div class="lg-hint">来自 ModelScope GGUF 模型目录</div>
-      </div>
-      <div class="lg-card lg-stat">
-        <label>最近同步状态</label>
-        <div class="lg-value" id="lg-overview-sync-status" style="font-size:21px">读取中</div>
-        <div class="lg-hint" id="lg-overview-sync-time">正在获取同步记录</div>
-      </div>
-      <div class="lg-card lg-stat">
-        <label>模型目录接口</label>
-        <div class="lg-value" id="lg-overview-api-status" style="font-size:21px">检测中</div>
-        <div class="lg-hint" id="lg-overview-api-hint">检查 /api/models 接口</div>
-      </div>
-      <div class="lg-card lg-stat">
-        <label>平台方案</label>
-        <div class="lg-value" style="font-size:21px;margin-top:14px">免费体验</div>
-        <div class="lg-hint">当前阶段开放免费使用</div>
-      </div>
-    </div>
+      <h1 id="greeting">你好</h1>
 
-    <div class="lg-quick">
-      {quick.map((q) => (
-        <a
-          class="lg-card"
-          href={q.href}
-          target={q.external ? '_blank' : undefined}
-          rel={q.external ? 'noopener noreferrer' : undefined}
-        >
-          <span class="lg-qico">
-            <svg class="lg-ico">
-              <use href={`#lg-i-${q.icon}`}></use>
-            </svg>
-          </span>
-          <span>
-            <b>{q.text}</b>
-            <small>{q.sub}</small>
-          </span>
-        </a>
-      ))}
-    </div>
+      <p id="welcome-description">
+        欢迎来到凉宫数据 AI 控制台。
+      </p>
 
-    <div class="lg-cols">
-      <div class="lg-card">
-        <div class="lg-cardhead">
-          <div>
-            <b>模型目录概况</b>
-            <small>由模型目录 API 返回，不展示虚构的请求统计</small>
-          </div>
-          <a href={getPermalink('/models')}>查看全部模型 →</a>
-        </div>
-        <div class="lg-table">
-          <table>
-            <thead>
-              <tr><th>项目</th><th>当前数据</th></tr>
-            </thead>
-            <tbody>
-              <tr><td>目录模型总数</td><td id="lg-overview-total">读取中</td></tr>
-              <tr><td>最近同步时间</td><td id="lg-overview-last-sync">读取中</td></tr>
-              <tr><td>最近同步结果</td><td id="lg-overview-last-message">读取中</td></tr>
-            </tbody>
-          </table>
-        </div>
+      <div class="welcome-date" id="welcome-date"></div>
+    </section>
+
+    <section class="quick-section">
+      <div class="section-heading">
+        <h2>快捷入口</h2>
+        <span>QUICK ACCESS</span>
       </div>
 
-      <div class="lg-card">
-        <div class="lg-cardhead">
-          <div>
-            <b>服务状态</b>
-            <small>仅显示已接入并可验证的服务</small>
-          </div>
-        </div>
-        <div class="lg-health">
-          <div class="lg-healthrow">
-            <span class="lg-healthico">
-              <svg class="lg-ico"><use href="#lg-i-grid"></use></svg>
+      <div class="quick-grid">
+        {quick.map((item) => (
+          <a class="quick-card" href={item.href}>
+            <span class="quick-icon">
+              {item.icon === 'chat' && (
+                <svg viewBox="0 0 24 24">
+                  <path d="M20 11.5a8 8 0 0 1-8 8 9 9 0 0 1-4-.9L3 21l1.5-4A8 8 0 1 1 20 11.5Z" />
+                </svg>
+              )}
+              {item.icon === 'cube' && (
+                <svg viewBox="0 0 24 24">
+                  <path d="m12 3 9 5v8l-9 5-9-5V8zM3 8l9 5 9-5M12 13v8" />
+                </svg>
+              )}
+              {item.icon === 'server' && (
+                <svg viewBox="0 0 24 24">
+                  <rect x="3" y="3" width="18" height="7" rx="2" />
+                  <rect x="3" y="14" width="18" height="7" rx="2" />
+                  <path d="M7 6.5h.1M7 17.5h.1M11 6.5h6M11 17.5h6" />
+                </svg>
+              )}
+              {item.icon === 'network' && (
+                <svg viewBox="0 0 24 24">
+                  <circle cx="12" cy="5" r="2.5" />
+                  <circle cx="5" cy="18" r="2.5" />
+                  <circle cx="19" cy="18" r="2.5" />
+                  <path d="m11 7-5 9m7-9 5 9M8 18h8" />
+                </svg>
+              )}
             </span>
-            <div class="lg-healthtext">
-              <b>控制台页面</b>
-              <small>静态页面已加载</small>
-            </div>
-            <span class="lg-status">可访问</span>
-          </div>
 
-          <div class="lg-healthrow">
-            <span class="lg-healthico">
-              <svg class="lg-ico"><use href="#lg-i-cube"></use></svg>
+            <span class="quick-info">
+              <b>{item.title}</b>
+              <small>{item.description}</small>
             </span>
-            <div class="lg-healthtext">
-              <b>模型目录 API</b>
-              <small id="lg-overview-model-health">正在检测</small>
-            </div>
-            <span class="lg-status is-pending" id="lg-overview-model-badge">检测中</span>
-          </div>
 
-          <div class="lg-healthrow">
-            <span class="lg-healthico">
-              <svg class="lg-ico"><use href="#lg-i-network"></use></svg>
-            </span>
-            <div class="lg-healthtext">
-              <b>AI 推理网关</b>
-              <small>尚未接入可验证的推理服务</small>
-            </div>
-            <span class="lg-status is-pending">未接入</span>
-          </div>
-        </div>
+            <span class="quick-arrow">→</span>
+          </a>
+        ))}
       </div>
-    </div>
+    </section>
 
-    <div class="lg-bottom">
-      <div class="lg-card">
-        <div class="lg-cardhead">
-          <div>
-            <b>最近同步记录</b>
-            <small>来自模型目录同步状态接口</small>
-          </div>
-          <a href={getPermalink('/models')}>进入模型广场 →</a>
-        </div>
-        <div class="lg-events" id="lg-overview-sync-record">
-          <div class="lg-event">正在读取同步记录…</div>
-        </div>
-      </div>
-
-      <div class="lg-card">
-        <div class="lg-cardhead">
-          <div>
-            <b>快速开始</b>
-            <small>当前已开放的入口</small>
-          </div>
-        </div>
-        <div class="lg-events">
-          <div class="lg-event">
-            浏览公开模型目录
-            <small><a href={getPermalink('/models')}>打开模型广场 →</a></small>
-          </div>
-          <div class="lg-event">
-            查看应用与版本
-            <small><a href={getPermalink('/download')}>打开下载中心 →</a></small>
-          </div>
-          <div class="lg-event">
-            了解平台信息
-            <small><a href={getPermalink('/about')}>关于凉宫数据 →</a></small>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="lg-foot-note">
-      页面数据由现有 API 实时读取；未接入的服务会明确标记，不显示模拟数据。
-    </div>
-  </div>
+    <footer class="overview-footer">
+      凉宫数据 · 让 AI 服务触手可及
+    </footer>
+  </main>
 </Layout>
 
-<script>
-  type ModelListResponse = {
-    models?: Array<{ id?: string; name?: string; repo?: string }>;
-    pagination?: {
-      total?: number;
-      page?: number;
-      totalPages?: number;
-    };
-    total?: number;
-  };
-
-  type SyncResponse = {
-    lastSync?: {
-      status?: string;
-      message?: string;
-      created_at?: string;
-      finished_at?: string;
-      scanned?: number;
-      saved?: number;
-      imported?: number;
-      failed?: number;
-    };
-  };
-
-  const overviewRoot = document.querySelector('[data-lg-overview]');
-
-  if (overviewRoot) {
-    const byId = (id: string) => document.getElementById(id);
-
-    const setText = (id: string, value: string) => {
-      const element = byId(id);
-      if (element) element.textContent = value;
-    };
-
-    const numberText = (value: unknown) => {
-      const parsed = Number(value);
-      return Number.isFinite(parsed)
-        ? parsed.toLocaleString('zh-CN')
-        : '—';
-    };
-
-    const dateText = (value?: string) => {
-      if (!value) return '暂无记录';
-
-      const date = new Date(value);
-
-      if (Number.isNaN(date.getTime())) return value;
-
-      return date.toLocaleString('zh-CN', {
-        hour12: false,
-      });
-    };
-
-    const loadOverview = async () => {
-      const [modelResult, syncResult] = await Promise.allSettled([
-        fetch('/api/models?page=1&limit=1', {
-          headers: { Accept: 'application/json' },
-          cache: 'no-store',
-        }),
-        fetch('/api/models/sync-status', {
-          headers: { Accept: 'application/json' },
-          cache: 'no-store',
-        }),
-      ]);
-
-      if (
-        modelResult.status === 'fulfilled' &&
-        modelResult.value.ok
-      ) {
-        try {
-          const data =
-            await modelResult.value.json() as ModelListResponse;
-
-          const total = Number(
-            data.pagination?.total ?? data.total ?? 0
-          );
-
-          setText('lg-overview-model-count', numberText(total));
-          setText('lg-overview-total', numberText(total));
-          setText('lg-overview-api-status', '正常');
-          setText('lg-overview-api-hint', '模型目录接口响应成功');
-          setText(
-            'lg-overview-model-health',
-            `目录接口可用 · ${numberText(total)} 个模型`
-          );
-
-          const badge = byId('lg-overview-model-badge');
-
-          if (badge) {
-            badge.textContent = '正常';
-            badge.classList.remove('is-pending');
-          }
-        } catch {
-          setText('lg-overview-model-count', '读取失败');
-          setText('lg-overview-total', '数据格式异常');
-          setText('lg-overview-api-status', '异常');
-          setText('lg-overview-api-hint', '接口返回内容无法解析');
-          setText('lg-overview-model-health', '接口返回内容无法解析');
-        }
-      } else {
-        setText('lg-overview-model-count', '不可用');
-        setText('lg-overview-total', '接口请求失败');
-        setText('lg-overview-api-status', '异常');
-        setText('lg-overview-api-hint', '请检查模型目录 API');
-        setText(
-          'lg-overview-model-health',
-          '接口请求失败或返回非成功状态'
-        );
-      }
-
-      if (
-        syncResult.status === 'fulfilled' &&
-        syncResult.value.ok
-      ) {
-        try {
-          const data =
-            await syncResult.value.json() as SyncResponse;
-
-          const sync = data.lastSync;
-
-          const statusMap: Record<string, string> = {
-            success: '成功',
-            completed: '完成',
-            running: '进行中',
-            failed: '失败',
-            error: '错误',
-          };
-
-          const status = sync?.status
-            ? (statusMap[sync.status] || sync.status)
-            : '暂无记录';
-
-          const createdAt =
-            sync?.finished_at || sync?.created_at;
-
-          const message =
-            sync?.message || '同步接口已响应，但没有同步说明。';
-
-          setText('lg-overview-sync-status', status);
-          setText(
-            'lg-overview-sync-time',
-            createdAt ? dateText(createdAt) : '等待首次同步'
-          );
-          setText('lg-overview-last-sync', dateText(createdAt));
-          setText('lg-overview-last-message', message);
-
-          const record = byId('lg-overview-sync-record');
-
-          if (record) {
-            record.replaceChildren();
-
-            const item = document.createElement('div');
-            item.className = 'lg-event';
-            item.textContent = message;
-
-            const detail = document.createElement('small');
-
-            detail.textContent = [
-              `检查 ${numberText(sync?.scanned)} 个`,
-              `收录 ${numberText(sync?.saved ?? sync?.imported)} 个`,
-              `失败 ${numberText(sync?.failed)} 个`,
-              dateText(createdAt),
-            ].join(' · ');
-
-            item.append(detail);
-            record.append(item);
-          }
-        } catch {
-          setText('lg-overview-sync-status', '读取失败');
-          setText('lg-overview-sync-time', '同步状态数据格式异常');
-          setText('lg-overview-last-sync', '数据格式异常');
-          setText(
-            'lg-overview-last-message',
-            '无法解析同步状态响应'
-          );
-          setText(
-            'lg-overview-sync-record',
-            '无法解析同步状态响应'
-          );
-        }
-      } else {
-        setText('lg-overview-sync-status', '不可用');
-        setText('lg-overview-sync-time', '无法获取同步记录');
-        setText('lg-overview-last-sync', '接口请求失败');
-        setText(
-          'lg-overview-last-message',
-          '请检查 /api/models/sync-status'
-        );
-        setText(
-          'lg-overview-sync-record',
-          '同步状态接口暂时不可用。'
-        );
-      }
-    };
-
-    loadOverview();
+<style>
+  .overview {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px 4px 40px;
+    color: var(--aw-color-text-default, #172b4d);
   }
+
+  .welcome {
+    padding: 34px 30px;
+    margin-bottom: 30px;
+    border-radius: 18px;
+    background: linear-gradient(120deg, #edf6ff 0%, #f5f8ff 55%, #f1f5ff 100%);
+    border: 1px solid rgba(59, 130, 246, .08);
+  }
+
+  .welcome-label {
+    color: #1684df;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    margin-bottom: 18px;
+  }
+
+  .welcome h1 {
+    font-size: clamp(28px, 5vw, 38px);
+    line-height: 1.3;
+    font-weight: 750;
+    letter-spacing: -.8px;
+    margin: 0 0 12px;
+  }
+
+  .welcome p {
+    font-size: 14px;
+    color: #64748b;
+    margin: 0;
+  }
+
+  .welcome-date {
+    font-size: 12px;
+    color: #8292a8;
+    margin-top: 22px;
+  }
+
+  .section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 15px;
+  }
+
+  .section-heading h2 {
+    font-size: 17px;
+    font-weight: 700;
+    margin: 0;
+  }
+
+  .section-heading span {
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: #94a3b8;
+    font-weight: 700;
+  }
+
+  .quick-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .quick-card {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 20px 17px;
+    border-radius: 14px;
+    background: #fff;
+    border: 1px solid #edf0f5;
+    text-decoration: none;
+    color: inherit;
+    transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+  }
+
+  .quick-card:hover {
+    transform: translateY(-2px);
+    border-color: #bfdbfe;
+    box-shadow: 0 8px 24px rgba(30, 64, 175, .07);
+  }
+
+  .quick-icon {
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    background: #eff6ff;
+    color: #1684df;
+  }
+
+  .quick-icon svg {
+    width: 21px;
+    height: 21px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .quick-info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 5px;
+  }
+
+  .quick-info b {
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .quick-info small {
+    font-size: 12px;
+    color: #94a3b8;
+  }
+
+  .quick-arrow {
+    margin-left: auto;
+    color: #94a3b8;
+    font-size: 19px;
+  }
+
+  .overview-footer {
+    margin-top: 35px;
+    padding: 20px 0;
+    text-align: center;
+    font-size: 12px;
+    color: #a0aaba;
+  }
+
+  html.dark .overview {
+    color: #e2e8f0;
+  }
+
+  html.dark .welcome {
+    background: linear-gradient(120deg, #172b43, #1c2740);
+    border-color: #293c57;
+  }
+
+  html.dark .welcome p,
+  html.dark .welcome-date {
+    color: #a6b5ca;
+  }
+
+  html.dark .quick-card {
+    background: #172033;
+    border-color: #293449;
+    color: #e2e8f0;
+  }
+
+  html.dark .quick-card:hover {
+    border-color: #3b82f6;
+  }
+
+  html.dark .quick-icon {
+    background: #203957;
+    color: #60a5fa;
+  }
+
+  @media (max-width: 600px) {
+    .overview {
+      padding: 16px 0 28px;
+    }
+
+    .welcome {
+      padding: 27px 21px;
+      margin-bottom: 25px;
+      border-radius: 15px;
+    }
+
+    .welcome-label {
+      margin-bottom: 15px;
+    }
+
+    .quick-grid {
+      gap: 10px;
+    }
+
+    .quick-card {
+      padding: 15px 11px;
+      gap: 10px;
+      border-radius: 12px;
+    }
+
+    .quick-icon {
+      width: 35px;
+      height: 35px;
+      flex-basis: 35px;
+    }
+
+    .quick-icon svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .quick-info b {
+      font-size: 13px;
+    }
+
+    .quick-info small {
+      font-size: 11px;
+    }
+
+    .quick-arrow {
+      font-size: 15px;
+    }
+  }
+</style>
+
+<script>
+  const greeting = document.getElementById('greeting');
+  const description = document.getElementById('welcome-description');
+  const dateElement = document.getElementById('welcome-date');
+
+  function updateGreeting(username = '') {
+    const hour = new Date().getHours();
+
+    let timeGreeting = '晚上好';
+
+    if (hour >= 5 && hour < 11) {
+      timeGreeting = '早上好';
+    } else if (hour >= 11 && hour < 13) {
+      timeGreeting = '中午好';
+    } else if (hour >= 13 && hour < 18) {
+      timeGreeting = '下午好';
+    }
+
+    if (greeting) {
+      greeting.textContent = username
+        ? `${timeGreeting}，${username}`
+        : timeGreeting;
+    }
+
+    if (description) {
+      description.textContent = username
+        ? '欢迎回到凉宫数据 AI 控制台。'
+        : '欢迎来到凉宫数据 AI 控制台。';
+    }
+
+    if (dateElement) {
+      dateElement.textContent = new Date().toLocaleDateString('zh-CN', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        weekday: 'long',
+      });
+    }
+  }
+
+  async function loadGreeting() {
+    try {
+      const response = await fetch('/api/auth/me', {
+        credentials: 'same-origin',
+        cache: 'no-store',
+        headers: { Accept: 'application/json' },
+      });
+
+      if (!response.ok) {
+        updateGreeting();
+        return;
+      }
+
+      const result = await response.json();
+
+      if (result.authenticated === true) {
+        updateGreeting(result.user?.username || '用户');
+      } else {
+        updateGreeting();
+      }
+    } catch {
+      updateGreeting();
+    }
+  }
+
+  updateGreeting();
+  loadGreeting();
+
+  // 登录状态变化时，自动刷新问候语
+  document.addEventListener('auth:change', (event) => {
+    const detail = event.detail || {};
+    const username = detail.authenticated
+      ? (detail.user?.username || '用户')
+      : '';
+
+    updateGreeting(username);
+  });
 </script>
