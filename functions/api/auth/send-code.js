@@ -1,4 +1,4 @@
-import { sendCloudMail } from "../../../_lib/cloudmail.js";
+import { sendCloudMail } from "../../_lib/cloudmail.js";
 
 const CODE_EXPIRES = 5 * 60;
 const SEND_COOLDOWN = 60;
