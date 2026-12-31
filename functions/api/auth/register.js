@@ -48,30 +48,19 @@ async function hashPassword(password, salt) {
 
 export async function onRequestPost({ request, env }) {
   if (!env.DB || !env.AUTH_JWT_SECRET) {
-    return json({
-      success: false,
-      message: "服务配置不完整",
-    }, 500);
+    return json({ success: false, message: "服务配置不完整" }, 500);
   }
 
   const origin = request.headers.get("Origin");
-
   if (origin && origin !== new URL(request.url).origin) {
-    return json({
-      success: false,
-      message: "请求来源不合法",
-    }, 403);
+    return json({ success: false, message: "请求来源不合法" }, 403);
   }
 
   let body;
-
   try {
     body = await request.json();
   } catch {
-    return json({
-      success: false,
-      message: "请求数据格式错误",
-    }, 400);
+    return json({ success: false, message: "请求数据格式错误" }, 400);
   }
 
   const username = typeof body.username === "string"
@@ -94,17 +83,11 @@ export async function onRequestPost({ request, env }) {
   }
 
   if (!validEmail(email)) {
-    return json({
-      success: false,
-      message: "请输入正确的邮箱地址",
-    }, 400);
+    return json({ success: false, message: "请输入正确的邮箱地址" }, 400);
   }
 
   if (password.length < 10 || password.length > 128) {
-    return json({
-      success: false,
-      message: "密码长度必须为 10–128 位",
-    }, 400);
+    return json({ success: false, message: "密码长度必须为 10–128 位" }, 400);
   }
 
   const usernameKey = username.normalize("NFKC").toLowerCase();
@@ -113,7 +96,6 @@ export async function onRequestPost({ request, env }) {
   try {
     const now = Math.floor(Date.now() / 1000);
 
-    // 检查用户名是否已经存在
     const existingUsername = await env.DB.prepare(`
       SELECT id FROM users
       WHERE username_key = ?
@@ -121,13 +103,9 @@ export async function onRequestPost({ request, env }) {
     `).bind(usernameKey).first();
 
     if (existingUsername) {
-      return json({
-        success: false,
-        message: "该用户名已经被使用",
-      }, 409);
+      return json({ success: false, message: "该用户名已经被使用" }, 409);
     }
 
-    // 检查邮箱是否已经绑定
     const existingEmail = await env.DB.prepare(`
       SELECT id FROM users
       WHERE email_key = ?
@@ -135,13 +113,9 @@ export async function onRequestPost({ request, env }) {
     `).bind(emailKey).first();
 
     if (existingEmail) {
-      return json({
-        success: false,
-        message: "该邮箱已经绑定其他账号",
-      }, 409);
+      return json({ success: false, message: "该邮箱已经绑定其他账号" }, 409);
     }
 
-    // 获取该邮箱最新一条注册验证码记录
     const verification = await env.DB.prepare(`
       SELECT id, expires_at, verified_at, used_at
       FROM email_verification_codes
@@ -179,7 +153,6 @@ export async function onRequestPost({ request, env }) {
       }, 403);
     }
 
-    // 生成密码盐值并计算密码哈希
     const salt = crypto.getRandomValues(new Uint8Array(16));
     const passwordHash = await hashPassword(password, salt);
 
@@ -189,17 +162,17 @@ export async function onRequestPost({ request, env }) {
 
     const userId = crypto.randomUUID();
 
-    // 原子消费验证记录并创建用户。
-    // D1 batch 中任一 SQL 失败，整批操作回滚。
+    // 先将验证码消费并绑定到本次用户 ID
     const consumeVerification = env.DB.prepare(`
       UPDATE email_verification_codes
-      SET used_at = ?
+      SET used_at = ?, used_by = ?
       WHERE id = ?
         AND used_at IS NULL
         AND verified_at IS NOT NULL
         AND expires_at > ?
-    `).bind(now, verification.id, now);
+    `).bind(now, userId, verification.id, now);
 
+    // 只有本次请求成功消费的验证码，才能创建对应用户
     const createUser = env.DB.prepare(`
       INSERT INTO users (
         id,
@@ -223,6 +196,7 @@ export async function onRequestPost({ request, env }) {
         FROM email_verification_codes
         WHERE id = ?
           AND used_at = ?
+          AND used_by = ?
           AND verified_at IS NOT NULL
           AND expires_at > ?
       )
@@ -238,9 +212,11 @@ export async function onRequestPost({ request, env }) {
       emailKey,
       verification.id,
       now,
+      userId,
       now
     );
 
+    // D1 batch 在同一事务中执行
     const results = await env.DB.batch([
       consumeVerification,
       createUser,
