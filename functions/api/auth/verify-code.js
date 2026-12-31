@@ -11,10 +11,7 @@ function json(data, status = 200) {
 }
 
 async function hashCode(email, code, secret) {
-  const data = new TextEncoder().encode(
-    `${email}:${code}:${secret}`
-  );
-
+  const data = new TextEncoder().encode(`${email}:${code}:${secret}`);
   const digest = await crypto.subtle.digest("SHA-256", data);
 
   return Array.from(new Uint8Array(digest))
@@ -23,8 +20,9 @@ async function hashCode(email, code, secret) {
 }
 
 function safeEqual(a, b) {
-  if (typeof a !== "string" || typeof b !== "string") return false;
-  if (a.length !== b.length) return false;
+  if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) {
+    return false;
+  }
 
   let result = 0;
   for (let i = 0; i < a.length; i++) {
@@ -39,13 +37,11 @@ export async function onRequestPost({ request, env }) {
   }
 
   const origin = request.headers.get("Origin");
-
   if (origin && origin !== new URL(request.url).origin) {
     return json({ success: false, message: "请求来源不合法" }, 403);
   }
 
   let body;
-
   try {
     body = await request.json();
   } catch {
@@ -111,11 +107,7 @@ export async function onRequestPost({ request, env }) {
       }, 429);
     }
 
-    const inputHash = await hashCode(
-      email,
-      code,
-      env.AUTH_JWT_SECRET
-    );
+    const inputHash = await hashCode(email, code, env.AUTH_JWT_SECRET);
 
     if (!safeEqual(inputHash, record.code_hash)) {
       await env.DB.prepare(`
@@ -145,7 +137,6 @@ export async function onRequestPost({ request, env }) {
       }, attempts >= MAX_ATTEMPTS ? 429 : 400);
     }
 
-    // 验证成功：标记 verified_at，暂不消费验证码
     const result = await env.DB.prepare(`
       UPDATE email_verification_codes
       SET verified_at = ?
@@ -168,13 +159,8 @@ export async function onRequestPost({ request, env }) {
       message: "邮箱验证成功，请继续注册",
       email,
     });
-
   } catch (error) {
     console.error("验证码核验异常", error);
-
-    return json({
-      success: false,
-      message: "验证码服务暂时不可用",
-    }, 500);
+    return json({ success: false, message: "验证码服务暂时不可用" }, 500);
   }
 }
