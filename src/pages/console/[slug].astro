@@ -1,3 +1,4 @@
+
 ---
 import Layout from '~/layouts/PageLayout.astro';
 
@@ -959,7 +960,8 @@ const metadata = { title: page.title };
   document.addEventListener('DOMContentLoaded', initConsolePage);
 
   initConsolePage();
-</script><style>
+</script>
+<style>
   /* =========================
      网络总览
   ========================= */
@@ -1754,7 +1756,7 @@ const metadata = { title: page.title };
   }
 
   /* =========================
-     移动端适配
+     移动端基础适配
   ========================= */
 
   @media (max-width: 720px) {
@@ -1814,17 +1816,15 @@ const metadata = { title: page.title };
   }
 
   @media (max-width: 440px) {
-    .network-stats,
+    /* 节点管理页面维持原有三列 */
     .nodes-stats {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 
-    .network-stat-label,
     .nodes-stat-label {
       font-size: 11px;
     }
 
-    .network-stat-value,
     .nodes-stat-value {
       font-size: 20px;
     }
@@ -1857,4 +1857,150 @@ const metadata = { title: page.title };
       padding: 16px;
     }
   }
+
+  /* =========================
+     AI Network 手机端专属优化
+     不影响部署节点页面
+  ========================= */
+
+  @media (max-width: 720px) {
+    .network-page {
+      gap: 18px;
+    }
+
+    /* 统计卡片改为两列 */
+    .network-page .network-stats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .network-page .network-stat {
+      display: flex;
+      min-width: 0;
+      min-height: 112px;
+      flex-direction: column;
+      justify-content: center;
+      gap: 7px;
+      padding: 16px;
+      border-radius: 16px;
+    }
+
+    .network-page .network-stat > span {
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .network-page .network-stat > strong {
+      font-size: 26px;
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+    }
+
+    .network-page .network-stat > small {
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    /* 架构流程改成纵向 */
+    .network-page .network-flow {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+      padding: 12px 0;
+    }
+
+    .network-page .network-flow-card {
+      display: grid;
+      box-sizing: border-box;
+      width: 100%;
+      min-height: 0;
+      flex: none;
+      grid-template-columns: 48px minmax(0, 1fr);
+      grid-template-rows: auto auto;
+      align-items: center;
+      column-gap: 13px;
+      row-gap: 4px;
+      padding: 16px;
+      text-align: left;
+    }
+
+    .network-page .network-flow-icon {
+      grid-column: 1;
+      grid-row: 1 / 3;
+      width: 44px;
+      height: 44px;
+    }
+
+    .network-page .network-flow-card strong {
+      grid-column: 2;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .network-page .network-flow-card > span {
+      grid-column: 2;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .network-page .network-flow-arrow {
+      align-self: center;
+      transform: rotate(90deg);
+      font-size: 19px;
+      line-height: 1;
+    }
+
+    /* 架构标题区域 */
+    .network-page .network-section-head {
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .network-page .network-section-head h2 {
+      font-size: 18px;
+    }
+
+    .network-page .network-overview {
+      padding: 18px;
+    }
+
+    /* 快速开始区域 */
+    .network-page .network-start {
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 13px;
+      padding: 20px;
+    }
+
+    .network-page .network-start .lg-btn {
+      width: auto;
+      max-width: 100%;
+    }
+  }
+
+  @media (max-width: 440px) {
+    .network-page .network-stats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .network-page .network-stat {
+      min-height: 108px;
+      padding: 14px;
+    }
+
+    .network-page .network-stat > strong {
+      font-size: 23px;
+    }
+
+    .network-page .network-stat > small {
+      font-size: 11px;
+    }
+
+    .network-page .network-flow-card {
+      padding: 14px;
+    }
+  }
 </style>
+
