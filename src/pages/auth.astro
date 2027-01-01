@@ -52,26 +52,13 @@
     .back-link{color:var(--muted);font-size:12px}
     .content{flex:1;padding:38px 25px;display:flex;flex-direction:column;
       align-items:center;justify-content:center}
-    .heading{width:100%;max-width:870px;margin-bottom:23px}
+    .heading{width:100%;max-width:570px;margin-bottom:23px}
     .eyebrow{color:var(--primary);font-size:11px;font-weight:750;letter-spacing:1.6px;margin-bottom:10px}
     .heading h1{margin:0;font-size:26px;letter-spacing:-.5px}
     .heading p{color:var(--muted);margin:9px 0 0;line-height:1.7;font-size:13px}
-    .auth-grid{width:100%;max-width:870px;display:grid;
-      grid-template-columns:minmax(0,1fr) 350px;gap:19px;align-items:stretch}
-    .welcome{background:#172b4b;color:white;border-radius:11px;padding:30px;
-      min-height:460px;display:flex;flex-direction:column;justify-content:space-between}
-    .welcome-tag{display:inline-block;padding:7px 10px;border-radius:5px;
-      background:#ffffff14;color:#b9d0ff;font-size:10px;letter-spacing:1px}
-    .welcome h2{font-size:28px;line-height:1.4;margin:27px 0 13px}
-    .welcome p{color:#bac8dd;font-size:13px;line-height:2;margin:0}
-    .features{display:grid;gap:17px;margin-top:32px}
-    .feature{display:flex;align-items:center;gap:11px;color:#dbe6f8;font-size:12px}
-    .feature-icon{width:30px;height:30px;border:1px solid #ffffff25;
-      border-radius:7px;display:grid;place-items:center;color:#a9c5ff}
-    .welcome-bottom{color:#8fa6c8;font-size:11px;border-top:1px solid #ffffff20;
-      padding-top:17px;margin-top:30px}
+    .auth-grid{width:100%;max-width:570px;display:block}
     .auth-card{background:var(--panel);border:1px solid var(--border);
-      border-radius:11px;box-shadow:var(--shadow);padding:24px 22px;min-height:460px}
+      border-radius:11px;box-shadow:var(--shadow);padding:28px 26px;min-height:0}
     .tabs{display:grid;grid-template-columns:1fr 1fr;padding:4px;
       border-radius:8px;background:var(--bg);margin-bottom:23px}
     .tab{height:36px;border:0;border-radius:6px;background:transparent;
@@ -102,6 +89,17 @@
     .message.success{color:#198653;background:#eaf8f0}
     .message.info{color:#356de5;background:#edf3ff}
     .form-footer{color:var(--muted);font-size:10px;line-height:1.8;margin-top:15px;text-align:center}
+
+    /* 用户协议与隐私政策 */
+    .consent-group{display:grid;gap:10px;margin:17px 0 10px}
+    .consent-item{display:flex;align-items:flex-start;gap:8px;color:var(--muted);
+      font-size:11px;line-height:1.7;cursor:pointer}
+    .consent-item input{width:15px;height:15px;flex:0 0 15px;margin:2px 0 0;
+      accent-color:var(--primary);cursor:pointer}
+    .consent-item a{color:var(--primary);font-weight:650;text-decoration:none}
+    .consent-item a:hover{text-decoration:underline}
+    .submit:disabled{opacity:.45;cursor:not-allowed;filter:none}
+
     .forgot-link-row{display:flex;justify-content:flex-end;margin:-4px 0 12px}
     .forgot-link{border:0;padding:0;background:transparent;color:var(--primary);font-size:11px;cursor:pointer}
     .forgot-link:hover{text-decoration:underline}
@@ -110,16 +108,17 @@
     .reset-tip{color:var(--muted);font-size:11px;line-height:1.8;margin-top:13px}
     .page-footer{color:var(--muted);font-size:10px;text-align:center;padding:17px}
     [hidden]{display:none!important}
-    @media(max-width:900px){.sidebar{width:205px}.auth-grid{grid-template-columns:minmax(0,1fr) 340px}}
+
+    @media(max-width:900px){.sidebar{width:205px}}
+
     @media(max-width:720px){
       .sidebar{display:none}.topbar{height:56px;padding:0 16px}
       .content{padding:26px 14px;justify-content:flex-start}
       .heading{margin-bottom:18px}.heading h1{font-size:23px}
-      .auth-grid{grid-template-columns:1fr;max-width:430px}
-      .welcome{min-height:auto;padding:21px}.welcome h2{font-size:23px;margin:16px 0 8px}
-      .features{display:none}.welcome-bottom{margin-top:18px}
-      .auth-card{min-height:auto}
+      .auth-grid{max-width:430px}
+      .auth-card{padding:24px 20px;min-height:0}
     }
+
     @media(max-width:380px){.auth-card{padding:20px 15px}.send-code{padding:0 7px;font-size:10px}}
   </style>
 </head>
@@ -172,20 +171,6 @@
         </section>
 
         <div class="auth-grid">
-          <section class="welcome">
-            <div>
-              <span class="welcome-tag">LIANGGONG AI PLATFORM</span>
-              <h2>连接模型，<br />连接未来。</h2>
-              <p>通过统一的 AI 工作空间，管理模型、部署节点与 API 服务，构建属于你的 AI 使用环境。</p>
-              <div class="features">
-                <div class="feature"><span class="feature-icon">◈</span>统一模型管理与调用</div>
-                <div class="feature"><span class="feature-icon">⌘</span>开放的 AI Network 接入</div>
-                <div class="feature"><span class="feature-icon">▣</span>个人化 AI 工作空间</div>
-              </div>
-            </div>
-            <div class="welcome-bottom">LIANGGONG CLOUD · AI NETWORK</div>
-          </section>
-
           <section class="auth-card">
             <div class="tabs" id="auth-tabs">
               <button class="tab active" id="login-tab" type="button">登录账号</button>
@@ -217,8 +202,18 @@
                 </button>
               </div>
 
-              <button class="submit" type="submit">登录控制台</button>
-              <div class="form-footer">登录即表示你同意遵守凉宫数据平台使用规则。</div>
+              <div class="consent-group" aria-label="登录协议确认">
+                <label class="consent-item">
+                  <input id="login-terms" type="checkbox" name="terms" value="accepted" required />
+                  <span>我已阅读并同意 <a href="/terms/" target="_blank" rel="noopener noreferrer">《凉宫数据用户服务协议》</a></span>
+                </label>
+                <label class="consent-item">
+                  <input id="login-privacy" type="checkbox" name="privacy" value="accepted" required />
+                  <span>我已阅读并同意 <a href="/privacy/" target="_blank" rel="noopener noreferrer">《凉宫数据隐私政策》</a></span>
+                </label>
+              </div>
+              <button class="submit" id="login-submit" type="submit" disabled>登录控制台</button>
+              <div class="form-footer">请先勾选并同意以上两项协议，方可登录。</div>
             </form>
 
             <!-- 注册 -->
@@ -263,7 +258,17 @@
                   placeholder="再次输入密码" />
               </div>
 
-              <button class="submit" type="submit">创建账号</button>
+              <div class="consent-group" aria-label="注册协议确认">
+                <label class="consent-item">
+                  <input id="register-terms" type="checkbox" name="terms" value="accepted" required />
+                  <span>我已阅读并同意 <a href="/terms/" target="_blank" rel="noopener noreferrer">《凉宫数据用户服务协议》</a></span>
+                </label>
+                <label class="consent-item">
+                  <input id="register-privacy" type="checkbox" name="privacy" value="accepted" required />
+                  <span>我已阅读并同意 <a href="/privacy/" target="_blank" rel="noopener noreferrer">《凉宫数据隐私政策》</a></span>
+                </label>
+              </div>
+              <button class="submit" id="register-submit" type="submit" disabled>创建账号</button>
               <div class="form-footer">验证码有效期为 5 分钟，请使用能够正常接收邮件的邮箱。</div>
             </form>
 
@@ -319,9 +324,7 @@
 
       <footer class="page-footer">© 2027 凉宫数据 · AI Console · 版权所有</footer>
     </div>
-  </div>
-
-  <script>
+  </div>  <script>
     const $ = (id) => document.getElementById(id);
 
     const loginTab = $("login-tab");
@@ -332,9 +335,40 @@
     const message = $("message");
     const sendCodeButton = $("send-code");
     const sendResetCodeButton = $("send-reset-code");
+    const loginSubmitButton = $("login-submit");
+    const registerSubmitButton = $("register-submit");
+
+    // =====================================
+    // 协议同意状态
+    // =====================================
+
+    function syncConsentButtons() {
+      loginSubmitButton.disabled = !(
+        $("login-terms").checked &&
+        $("login-privacy").checked
+      );
+
+      registerSubmitButton.disabled = !(
+        $("register-terms").checked &&
+        $("register-privacy").checked
+      );
+    }
+
+    [
+      "login-terms",
+      "login-privacy",
+      "register-terms",
+      "register-privacy"
+    ].forEach((id) => {
+      $(id).addEventListener("change", syncConsentButtons);
+    });
 
     let registerCooldownTimer = null;
     let resetCooldownTimer = null;
+
+    // =====================================
+    // 消息提示
+    // =====================================
 
     function showMessage(text, type = "info") {
       message.textContent = text;
@@ -351,6 +385,10 @@
       $("page-subtitle").textContent = subtitle;
       $("breadcrumb-title").textContent = breadcrumb;
     }
+
+    // =====================================
+    // 登录 / 注册切换
+    // =====================================
 
     function switchTab(tab) {
       clearMessage();
@@ -381,8 +419,8 @@
       resetForm.hidden = false;
       $("auth-tabs").hidden = true;
 
-      // 如果登录框里填写的是邮箱，则自动带入重置邮箱。
       const loginValue = $("login-username").value.trim();
+
       if (loginValue.includes("@") && !$("reset-email").value) {
         $("reset-email").value = loginValue;
       }
@@ -400,7 +438,10 @@
     $("forgot-password").addEventListener("click", showResetForm);
     $("back-login").addEventListener("click", () => switchTab("login"));
 
+    // =====================================
     // 主题切换
+    // =====================================
+
     try {
       if (localStorage.getItem("lg-theme") === "dark") {
         document.documentElement.dataset.theme = "dark";
@@ -421,6 +462,10 @@
       } catch {}
     });
 
+    // =====================================
+    // 登录跳转地址
+    // =====================================
+
     function getRedirect() {
       const value = new URLSearchParams(location.search).get("redirect");
 
@@ -431,6 +476,10 @@
       return "/console/network/";
     }
 
+    // =====================================
+    // POST 请求
+    // =====================================
+
     async function postJSON(url, data) {
       const response = await fetch(url, {
         method: "POST",
@@ -440,6 +489,7 @@
       });
 
       let result;
+
       try {
         result = await response.json();
       } catch {
@@ -452,6 +502,10 @@
 
       return result;
     }
+
+    // =====================================
+    // 验证码倒计时
+    // =====================================
 
     function startCooldown(button, seconds, label) {
       button.disabled = true;
@@ -474,12 +528,29 @@
       return timer;
     }
 
+    // =====================================
     // 登录
+    // =====================================
+
     loginForm.addEventListener("submit", async (event) => {
       event.preventDefault();
       clearMessage();
 
+      if (
+        !$("login-terms").checked ||
+        !$("login-privacy").checked
+      ) {
+        showMessage(
+          "请先阅读并同意《凉宫数据用户服务协议》和《凉宫数据隐私政策》后再登录。",
+          "error"
+        );
+
+        syncConsentButtons();
+        return;
+      }
+
       const button = loginForm.querySelector(".submit");
+
       button.disabled = true;
       button.textContent = "正在登录…";
 
@@ -490,20 +561,36 @@
         });
 
         showMessage("登录成功，正在进入控制台…", "success");
+
         setTimeout(() => location.replace(getRedirect()), 500);
+
       } catch (error) {
-        showMessage(error.message || "登录失败，请稍后重试", "error");
-        button.disabled = false;
+        showMessage(
+          error.message || "登录失败，请稍后重试",
+          "error"
+        );
+
+        button.disabled = !(
+          $("login-terms").checked &&
+          $("login-privacy").checked
+        );
+
         button.textContent = "登录控制台";
       }
     });
 
+    // =====================================
     // 注册邮箱变化时清空验证码
+    // =====================================
+
     $("reg-email").addEventListener("input", () => {
       $("reg-code").value = "";
     });
 
+    // =====================================
     // 发送注册验证码
+    // =====================================
+
     sendCodeButton.addEventListener("click", async () => {
       clearMessage();
 
@@ -527,22 +614,41 @@
         showMessage("验证码已发送，请检查邮箱收件箱。", "success");
 
         clearInterval(registerCooldownTimer);
+
         registerCooldownTimer = startCooldown(
           sendCodeButton,
           60,
           "重新获取验证码"
         );
+
       } catch (error) {
         showMessage(error.message || "验证码发送失败", "error");
+
         sendCodeButton.disabled = false;
         sendCodeButton.textContent = "获取验证码";
       }
     });
 
+    // =====================================
     // 注册
+    // =====================================
+
     registerForm.addEventListener("submit", async (event) => {
       event.preventDefault();
       clearMessage();
+
+      if (
+        !$("register-terms").checked ||
+        !$("register-privacy").checked
+      ) {
+        showMessage(
+          "请先阅读并同意《凉宫数据用户服务协议》和《凉宫数据隐私政策》后再创建账号。",
+          "error"
+        );
+
+        syncConsentButtons();
+        return;
+      }
 
       const username = $("reg-username").value.trim();
       const email = $("reg-email").value.trim().toLowerCase();
@@ -551,7 +657,10 @@
       const confirm = $("reg-confirm").value;
 
       if (!/^[\p{L}\p{N}_-]{3,32}$/u.test(username)) {
-        showMessage("用户名需要为 3–32 位，支持中文、字母、数字、下划线和连字符", "error");
+        showMessage(
+          "用户名需要为 3–32 位，支持中文、字母、数字、下划线和连字符",
+          "error"
+        );
         return;
       }
 
@@ -599,26 +708,46 @@
 
         $("login-username").value = result.user?.username || username;
         $("login-password").value = "";
+
         registerForm.reset();
 
         setTimeout(() => {
           switchTab("login");
-          showMessage("账号创建成功，请使用新账号登录。", "success");
+
+          showMessage(
+            "账号创建成功，请使用新账号登录。",
+            "success"
+          );
         }, 800);
+
       } catch (error) {
-        showMessage(error.message || "注册失败，请稍后重试", "error");
+        showMessage(
+          error.message || "注册失败，请稍后重试",
+          "error"
+        );
+
       } finally {
-        button.disabled = false;
+        button.disabled = !(
+          $("register-terms").checked &&
+          $("register-privacy").checked
+        );
+
         button.textContent = "创建账号";
       }
     });
 
+    // =====================================
     // 重置邮箱变化时清空验证码
+    // =====================================
+
     $("reset-email").addEventListener("input", () => {
       $("reset-code").value = "";
     });
 
+    // =====================================
     // 发送密码重置验证码
+    // =====================================
+
     sendResetCodeButton.addEventListener("click", async () => {
       clearMessage();
 
@@ -644,19 +773,28 @@
         );
 
         clearInterval(resetCooldownTimer);
+
         resetCooldownTimer = startCooldown(
           sendResetCodeButton,
           60,
           "重新获取验证码"
         );
+
       } catch (error) {
-        showMessage(error.message || "验证码发送失败，请稍后重试", "error");
+        showMessage(
+          error.message || "验证码发送失败，请稍后重试",
+          "error"
+        );
+
         sendResetCodeButton.disabled = false;
         sendResetCodeButton.textContent = "获取验证码";
       }
     });
 
+    // =====================================
     // 重置密码
+    // =====================================
+
     resetForm.addEventListener("submit", async (event) => {
       event.preventDefault();
       clearMessage();
@@ -687,6 +825,7 @@
       }
 
       const button = resetForm.querySelector(".submit");
+
       button.disabled = true;
       button.textContent = "正在重置密码…";
 
@@ -707,10 +846,19 @@
 
         setTimeout(() => {
           switchTab("login");
-          showMessage("密码已重置，请使用新密码登录。", "success");
+
+          showMessage(
+            "密码已重置，请使用新密码登录。",
+            "success"
+          );
         }, 1000);
+
       } catch (error) {
-        showMessage(error.message || "密码重置失败，请稍后重试", "error");
+        showMessage(
+          error.message || "密码重置失败，请稍后重试",
+          "error"
+        );
+
       } finally {
         button.disabled = false;
         button.textContent = "确认重置密码";
