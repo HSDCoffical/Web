@@ -93,73 +93,90 @@ async function verifyJwt(token, secret) {
   }
 }
 
-export async function onRequestDelete({ request, env, params }) {
-  try {
-    // 1. 检查配置
-    if (!env.DB) {
-      return json({
+async function authenticate(request, env) {
+  if (!env.DB) {
+    return {
+      error: json({
         success: false,
         message: "数据库未配置",
-      }, 503);
-    }
+      }, 503),
+    };
+  }
 
-    if (
-      !env.AUTH_JWT_SECRET ||
-      env.AUTH_JWT_SECRET.length < 32
-    ) {
-      return json({
+  if (
+    !env.AUTH_JWT_SECRET ||
+    env.AUTH_JWT_SECRET.length < 32
+  ) {
+    return {
+      error: json({
         success: false,
         message: "认证服务配置异常",
-      }, 503);
-    }
+      }, 503),
+    };
+  }
 
-    // 2. 验证用户登录
-    const authToken = getCookie(request, "auth_token");
+  const authToken = getCookie(request, "auth_token");
 
-    if (!authToken) {
-      return json({
+  if (!authToken) {
+    return {
+      error: json({
         success: false,
         message: "请先登录",
-      }, 401);
-    }
+      }, 401),
+    };
+  }
 
-    const payload = await verifyJwt(
-      authToken,
-      env.AUTH_JWT_SECRET
-    );
+  const payload = await verifyJwt(
+    authToken,
+    env.AUTH_JWT_SECRET
+  );
 
-    if (!payload) {
-      return json({
+  if (!payload) {
+    return {
+      error: json({
         success: false,
         message: "登录状态无效或已过期",
-      }, 401);
-    }
+      }, 401),
+    };
+  }
 
-    // 3. 验证用户状态
-    const user = await env.DB.prepare(`
-      SELECT id, status, token_version
-      FROM users
-      WHERE id = ?
-      LIMIT 1
-    `)
-      .bind(payload.sub)
-      .first();
+  const user = await env.DB.prepare(`
+    SELECT id, username, status, token_version
+    FROM users
+    WHERE id = ?
+    LIMIT 1
+  `)
+    .bind(payload.sub)
+    .first();
 
-    if (!user || user.status !== "active") {
-      return json({
+  if (!user || user.status !== "active") {
+    return {
+      error: json({
         success: false,
         message: "用户不存在或账号已停用",
-      }, 401);
-    }
+      }, 401),
+    };
+  }
 
-    if (user.token_version !== payload.ver) {
-      return json({
+  if (user.token_version !== payload.ver) {
+    return {
+      error: json({
         success: false,
         message: "登录凭据已失效，请重新登录",
-      }, 401);
-    }
+      }, 401),
+    };
+  }
 
-    // 4. 获取节点 ID
+  return { user };
+}
+
+// GET：查询节点详情
+export async function onRequestGet({ request, env, params }) {
+  try {
+    const auth = await authenticate(request, env);
+
+    if (auth.error) return auth.error;
+
     const nodeId = typeof params?.id === "string"
       ? params.id.trim()
       : "";
@@ -171,7 +188,90 @@ export async function onRequestDelete({ request, env, params }) {
       }, 400);
     }
 
-    // 5. 软删除，只允许删除自己的节点
+    const node = await env.DB.prepare(`
+      SELECT
+        id,
+        owner_id,
+        name,
+        platform,
+        last_seen_at,
+        created_at,
+        updated_at
+      FROM ai_nodes
+      WHERE
+        id = ?
+        AND owner_id = ?
+        AND deleted_at IS NULL
+      LIMIT 1
+    `)
+      .bind(nodeId, auth.user.id)
+      .first();
+
+    if (!node) {
+      return json({
+        success: false,
+        message: "节点不存在或无权查看",
+      }, 404);
+    }
+
+    const now = Math.floor(Date.now() / 1000);
+    const onlineThreshold = 90;
+
+    const online =
+      typeof node.last_seen_at === "number" &&
+      node.last_seen_at >= now - onlineThreshold;
+
+    return json({
+      success: true,
+      message: "节点详情获取成功",
+      data: {
+        node: {
+          id: node.id,
+          name: node.name,
+          platform: node.platform,
+          status: online ? "online" : "offline",
+          lastSeenAt: node.last_seen_at,
+          createdAt: node.created_at,
+          updatedAt: node.updated_at,
+        },
+        owner: {
+          id: auth.user.id,
+          username: auth.user.username,
+        },
+        onlineThreshold,
+        checkedAt: now,
+      },
+    });
+
+  } catch (error) {
+    return json({
+      success: false,
+      message: "获取节点详情失败",
+      error: error instanceof Error
+        ? error.message
+        : "未知错误",
+    }, 500);
+  }
+}
+
+// DELETE：软删除节点
+export async function onRequestDelete({ request, env, params }) {
+  try {
+    const auth = await authenticate(request, env);
+
+    if (auth.error) return auth.error;
+
+    const nodeId = typeof params?.id === "string"
+      ? params.id.trim()
+      : "";
+
+    if (!nodeId || nodeId.length > 100) {
+      return json({
+        success: false,
+        message: "节点 ID 无效",
+      }, 400);
+    }
+
     const now = Math.floor(Date.now() / 1000);
 
     const result = await env.DB.prepare(`
@@ -184,7 +284,7 @@ export async function onRequestDelete({ request, env, params }) {
         AND owner_id = ?
         AND deleted_at IS NULL
     `)
-      .bind(now, now, nodeId, user.id)
+      .bind(now, now, nodeId, auth.user.id)
       .run();
 
     if (!result.meta || result.meta.changes !== 1) {
