@@ -1,0 +1,560 @@
+
+---
+---
+
+<div class="chat-workspace" data-chat-workspace>
+  <header class="cw-heading">
+    <div>
+      <div class="cw-eyebrow">LIANGGONG AI WORKSPACE</div>
+      <h1>在线 AI 聊天</h1>
+      <p>连接云端模型、本地模型，或前往第三方 AI 官方网页使用。</p>
+    </div>
+    <span class="cw-local-badge"><i></i> 配置保存在当前浏览器</span>
+  </header>
+
+  <section class="cw-connection">
+    <div class="cw-section-title">
+      <div><span>CONNECTION</span><h2>连接方式</h2></div>
+      <button type="button" class="cw-text-btn" id="cw-config-toggle">配置连接</button>
+    </div>
+
+    <div class="cw-modes" role="tablist" aria-label="AI 连接方式">
+      <button type="button" class="cw-mode is-active" data-mode="api" role="tab" aria-selected="true">
+        <b>云端 API</b><small>第三方 API 服务</small>
+      </button>
+      <button type="button" class="cw-mode" data-mode="local" role="tab" aria-selected="false">
+        <b>本地模型 API</b><small>电脑或局域网模型</small>
+      </button>
+      <button type="button" class="cw-mode" data-mode="web" role="tab" aria-selected="false">
+        <b>网页账号</b><small>第三方官方网页</small>
+      </button>
+    </div>
+
+    <div class="cw-config" id="cw-config">
+      <div class="cw-config-panel" data-config-panel="api">
+        <div class="cw-field">
+          <label for="cw-api-base">API 地址</label>
+          <input id="cw-api-base" type="url" placeholder="https://api.example.com/v1" autocomplete="url">
+          <small>支持 OpenAI 兼容的 Chat Completions 接口，也可以填写完整的 /chat/completions 地址。</small>
+        </div>
+        <div class="cw-field">
+          <label for="cw-api-key">API Key</label>
+          <div class="cw-input-action">
+            <input id="cw-api-key" type="password" placeholder="输入第三方 API Key" autocomplete="off">
+            <button type="button" data-reveal="cw-api-key">显示</button>
+          </div>
+        </div>
+        <div class="cw-field">
+          <label for="cw-api-model">模型名称</label>
+          <input id="cw-api-model" type="text" placeholder="例如 deepseek-chat" autocomplete="off">
+        </div>
+        <button type="button" class="cw-primary" id="cw-save-api">保存云端 API 配置</button>
+      </div>
+
+      <div class="cw-config-panel" data-config-panel="local" hidden>
+        <div class="cw-local-tip">
+          本地模式由当前浏览器直接访问你的模型服务。请确保本地服务已启动，并允许来自本网站的跨域请求（CORS）。
+          <br>如果填写 localhost，指的是正在打开本页面的这台设备，不是凉宫数据的 Cloudflare 服务器。
+        </div>
+        <div class="cw-field">
+          <label for="cw-local-base">本地 API 地址</label>
+          <input id="cw-local-base" type="url" placeholder="例如 http://127.0.0.1:1234/v1" autocomplete="url">
+        </div>
+        <div class="cw-field">
+          <label for="cw-local-key">API Key（可选）</label>
+          <div class="cw-input-action">
+            <input id="cw-local-key" type="password" placeholder="本地服务未设置 Key 可留空" autocomplete="off">
+            <button type="button" data-reveal="cw-local-key">显示</button>
+          </div>
+        </div>
+        <div class="cw-field">
+          <label for="cw-local-model">模型名称</label>
+          <input id="cw-local-model" type="text" placeholder="填写本地服务提供的模型 ID" autocomplete="off">
+        </div>
+        <button type="button" class="cw-primary" id="cw-save-local">保存本地模型配置</button>
+      </div>
+
+      <div class="cw-config-panel" data-config-panel="web" hidden>
+        <div class="cw-field">
+          <label for="cw-web-provider">选择 AI 平台</label>
+          <select id="cw-web-provider">
+            <option value="deepseek">DeepSeek</option>
+            <option value="doubao">豆包</option>
+            <option value="chatgpt">ChatGPT</option>
+          </select>
+        </div>
+        <div class="cw-web-notice">
+          <b>网页账号模式说明</b>
+          <p>第三方网页账号登录需要平台官方 OAuth、SDK 或合作授权。当前版本尚未取得这些平台的接入授权，因此不会收集你的平台密码，也不会伪装成已登录。</p>
+          <p>你可以打开平台官方网页，按平台自己的流程扫码或登录。网页聊天暂时不会嵌入本工作区。</p>
+          <a id="cw-web-link" href="https://chat.deepseek.com/" target="_blank" rel="noopener noreferrer">打开官方网页 ↗</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="cw-connection-status" id="cw-connection-status" role="status">
+      <span class="cw-status-dot"></span><span id="cw-connection-label">尚未配置连接</span>
+    </div>
+  </section>
+
+  <section class="cw-chat-layout">
+    <aside class="cw-history">
+      <div class="cw-history-head">
+        <b>对话记录</b>
+        <button type="button" id="cw-new-chat" aria-label="新建对话">＋</button>
+      </div>
+      <div class="cw-history-list" id="cw-history-list"></div>
+      <div class="cw-history-foot">对话仅保存在当前浏览器</div>
+    </aside>
+
+    <section class="cw-chat-panel">
+      <div class="cw-chat-toolbar">
+        <div>
+          <b id="cw-chat-title">新对话</b>
+          <small id="cw-chat-model">尚未选择模型</small>
+        </div>
+        <button type="button" class="cw-clear-btn" id="cw-clear-chat">清空当前对话</button>
+      </div>
+
+      <div class="cw-messages" id="cw-messages" aria-live="polite">
+        <div class="cw-welcome" id="cw-welcome">
+          <div class="cw-welcome-icon">AI</div>
+          <h2>有什么可以帮你？</h2>
+          <p>先配置连接方式，然后发送你的第一条消息。</p>
+          <div class="cw-prompts">
+            <button type="button" data-prompt="请介绍一下你自己。">介绍一下你自己</button>
+            <button type="button" data-prompt="帮我解释一个复杂的技术概念。">解释技术概念</button>
+            <button type="button" data-prompt="帮我制定一个清晰的项目计划。">制定项目计划</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="cw-error" id="cw-error" hidden></div>
+
+      <form class="cw-composer" id="cw-composer">
+        <textarea id="cw-input" rows="1" placeholder="输入消息…（Enter 发送，Shift + Enter 换行）" aria-label="输入消息"></textarea>
+        <div class="cw-composer-bottom">
+          <span>请勿在对话中输入密码或敏感凭据</span>
+          <button type="submit" class="cw-send" id="cw-send">发送 ↑</button>
+        </div>
+      </form>
+      <div class="cw-disclaimer">AI 生成内容可能存在错误，请核实重要信息。</div>
+    </section>
+  </section>
+  <div class="cw-toast" id="cw-toast" role="status" aria-live="polite"></div>
+</div>
+
+<style>
+  .chat-workspace {
+    --cw-border: var(--color-border, #e5e7eb);
+    --cw-card: var(--color-card, #fff);
+    --cw-text: var(--color-text, #172033);
+    --cw-muted: var(--color-muted, #8491a5);
+    --cw-accent: #3978e8;
+    width: 100%;
+    min-width: 0;
+    color: var(--cw-text);
+  }
+  .chat-workspace * { box-sizing: border-box; }
+  .cw-heading { display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:22px; }
+  .cw-eyebrow { color:var(--cw-accent);font-size:10px;font-weight:800;letter-spacing:1.8px; }
+  .cw-heading h1 { margin:7px 0;font-size:clamp(25px,4vw,32px);font-weight:800; }
+  .cw-heading p { margin:0;color:var(--cw-muted);font-size:13px;line-height:1.7; }
+  .cw-local-badge { display:flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid var(--cw-border);border-radius:20px;color:var(--cw-muted);font-size:11px;white-space:nowrap; }
+  .cw-local-badge i,.cw-status-dot { width:7px;height:7px;border-radius:50%;background:#16a36a; }
+  .cw-connection,.cw-chat-panel,.cw-history { background:var(--cw-card);border:1px solid var(--cw-border);border-radius:15px; }
+  .cw-connection { padding:19px;margin-bottom:18px; }
+  .cw-section-title,.cw-history-head,.cw-chat-toolbar { display:flex;align-items:center;justify-content:space-between;gap:12px; }
+  .cw-section-title span { color:var(--cw-accent);font-size:9px;font-weight:800;letter-spacing:1.5px; }
+  .cw-section-title h2 { margin:3px 0 0;font-size:16px; }
+  .cw-text-btn,.cw-clear-btn { border:0;background:transparent;color:var(--cw-accent);font-size:12px;cursor:pointer; }
+  .cw-modes { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:16px; }
+  .cw-mode { min-width:0;padding:13px;text-align:left;border:1px solid var(--cw-border);border-radius:11px;background:transparent;color:inherit;cursor:pointer; }
+  .cw-mode b,.cw-mode small { display:block; }
+  .cw-mode b { font-size:13px; }
+  .cw-mode small { margin-top:5px;color:var(--cw-muted);font-size:10px; }
+  .cw-mode.is-active { border-color:var(--cw-accent);background:color-mix(in srgb,var(--cw-accent) 7%,transparent); }
+  .cw-config { margin-top:15px;padding-top:15px;border-top:1px solid var(--cw-border); }
+  .cw-config-panel { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px; }
+  .cw-config-panel[hidden] { display:none; }
+  .cw-field { min-width:0;display:flex;flex-direction:column;gap:6px; }
+  .cw-field label { font-size:11px;font-weight:700; }
+  .cw-field input,.cw-field select { width:100%;height:40px;padding:0 11px;border:1px solid var(--cw-border);border-radius:8px;background:var(--cw-card);color:var(--cw-text);font:inherit;font-size:12px;outline:none; }
+  .cw-field input:focus,.cw-field select:focus,.cw-composer textarea:focus { border-color:var(--cw-accent); }
+  .cw-field small { color:var(--cw-muted);font-size:10px;line-height:1.5; }
+  .cw-input-action { display:flex;gap:7px; }
+  .cw-input-action input { flex:1;min-width:0; }
+  .cw-input-action button { padding:0 10px;border:1px solid var(--cw-border);border-radius:8px;background:transparent;color:var(--cw-muted);font-size:11px; }
+  .cw-primary { align-self:end;min-height:40px;padding:0 15px;border:0;border-radius:8px;background:var(--cw-accent);color:#fff;font-size:12px;font-weight:700;cursor:pointer; }
+  .cw-local-tip,.cw-web-notice { grid-column:1/-1;padding:12px;border-radius:9px;background:color-mix(in srgb,var(--cw-accent) 7%,transparent);color:var(--cw-muted);font-size:11px;line-height:1.8; }
+  .cw-web-notice b { color:var(--cw-text); }
+  .cw-web-notice p { margin:6px 0; }
+  .cw-web-notice a { color:var(--cw-accent);font-weight:700;text-decoration:none; }
+  .cw-connection-status { display:flex;align-items:center;gap:8px;margin-top:14px;color:var(--cw-muted);font-size:11px; }
+  .cw-status-dot { background:#9ca3af; }
+  .cw-status-dot.good { background:#16a36a; }
+  .cw-chat-layout { display:grid;grid-template-columns:220px minmax(0,1fr);gap:14px;min-height:570px; }
+  .cw-history { display:flex;flex-direction:column;min-height:570px;padding:13px; }
+  .cw-history-head { padding-bottom:12px;border-bottom:1px solid var(--cw-border);font-size:13px; }
+  .cw-history-head button { width:28px;height:28px;border:0;border-radius:8px;background:color-mix(in srgb,var(--cw-accent) 10%,transparent);color:var(--cw-accent);font-size:20px;cursor:pointer; }
+  .cw-history-list { flex:1;overflow:auto;padding-top:8px; }
+  .cw-history-item { display:flex;align-items:center;gap:6px;width:100%;margin:3px 0;padding:9px;border:1px solid transparent;border-radius:8px;background:transparent;color:inherit;text-align:left;font-size:11px;cursor:pointer; }
+  .cw-history-item.active { border-color:var(--cw-border);background:color-mix(in srgb,var(--cw-accent) 6%,transparent); }
+  .cw-history-item span { overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1; }
+  .cw-history-item button { border:0;background:transparent;color:var(--cw-muted);cursor:pointer; }
+  .cw-history-foot { padding-top:10px;border-top:1px solid var(--cw-border);color:var(--cw-muted);font-size:10px; }
+  .cw-chat-panel { display:flex;flex-direction:column;min-width:0;min-height:570px;overflow:hidden; }
+  .cw-chat-toolbar { min-height:57px;padding:11px 16px;border-bottom:1px solid var(--cw-border); }
+  .cw-chat-toolbar b,.cw-chat-toolbar small { display:block; }
+  .cw-chat-toolbar b { font-size:12px; }
+  .cw-chat-toolbar small { margin-top:3px;color:var(--cw-muted);font-size:10px; }
+  .cw-messages { flex:1;min-height:360px;max-height:650px;overflow:auto;padding:20px; }
+  .cw-welcome { display:flex;min-height:330px;flex-direction:column;align-items:center;justify-content:center;text-align:center; }
+  .cw-welcome-icon { display:grid;width:48px;height:48px;place-items:center;border-radius:15px;background:#eaf1ff;color:#3978e8;font-weight:900; }
+  .cw-welcome h2 { margin:15px 0 5px;font-size:19px; }
+  .cw-welcome p { margin:0;color:var(--cw-muted);font-size:12px; }
+  .cw-prompts { display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin-top:18px; }
+  .cw-prompts button { padding:8px 10px;border:1px solid var(--cw-border);border-radius:20px;background:transparent;color:var(--cw-muted);font-size:10px;cursor:pointer; }
+  .cw-message { max-width:88%;margin:0 0 17px; }
+  .cw-message.user { margin-left:auto; }
+  .cw-message-role { margin-bottom:5px;color:var(--cw-muted);font-size:10px; }
+  .cw-message-body { padding:11px 13px;border:1px solid var(--cw-border);border-radius:12px;background:color-mix(in srgb,var(--cw-accent) 4%,var(--cw-card));font-size:12px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere; }
+  .cw-message.user .cw-message-body { border-color:transparent;background:var(--cw-accent);color:white; }
+  .cw-error { margin:0 16px 10px;padding:10px 12px;border-radius:8px;background:#fff1f0;color:#b42318;font-size:11px;line-height:1.6; }
+  .cw-composer { margin:0 14px;padding:10px;border:1px solid var(--cw-border);border-radius:12px; }
+  .cw-composer textarea { display:block;width:100%;min-height:48px;max-height:160px;resize:vertical;border:0;outline:none;background:transparent;color:var(--cw-text);font:inherit;font-size:12px;line-height:1.6; }
+  .cw-composer-bottom { display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:7px; }
+  .cw-composer-bottom span { color:var(--cw-muted);font-size:9px; }
+  .cw-send { min-width:72px;height:32px;border:0;border-radius:8px;background:var(--cw-accent);color:#fff;font-size:11px;font-weight:700;cursor:pointer; }
+  .cw-send:disabled { opacity:.5;cursor:wait; }
+  .cw-disclaimer { padding:9px;text-align:center;color:var(--cw-muted);font-size:9px; }
+  .cw-toast { position:fixed;z-index:9999;right:20px;bottom:20px;max-width:min(360px,calc(100vw - 40px));padding:10px 14px;border-radius:9px;background:#172033;color:white;font-size:11px;opacity:0;pointer-events:none;transform:translateY(8px);transition:.2s; }
+  .cw-toast.show { opacity:1;transform:translateY(0); }
+  @media(max-width:760px) {
+    .cw-heading { flex-direction:column; }
+    .cw-modes { grid-template-columns:1fr; }
+    .cw-mode { display:flex;align-items:center;justify-content:space-between; }
+    .cw-config-panel { grid-template-columns:1fr; }
+    .cw-chat-layout { grid-template-columns:1fr; }
+    .cw-history { min-height:0; }
+    .cw-history-list { display:flex;gap:5px;max-height:75px;overflow:auto; }
+    .cw-history-item { min-width:125px;max-width:180px;align-self:flex-start; }
+    .cw-chat-panel { min-height:540px; }
+    .cw-messages { padding:14px; }
+    .cw-message { max-width:96%; }
+    .cw-local-badge { white-space:normal; }
+  }
+  html.dark .chat-workspace { --cw-card:#172033;--cw-text:#e5edf8;--cw-muted:#9aa9bd;--cw-border:#2c3a50; }
+</style>
+
+<script>
+  type ChatMode = 'api' | 'local' | 'web';
+  type ChatMessage = { role: 'user' | 'assistant'; content: string };
+  type ChatSession = { id: string; title: string; updatedAt: number; messages: ChatMessage[] };
+  type ChatConfig = {
+    api: { base: string; key: string; model: string };
+    local: { base: string; key: string; model: string };
+    mode: ChatMode;
+    webProvider: string;
+  };
+
+  const root = document.querySelector<HTMLElement>('[data-chat-workspace]');
+  if (root && !root.dataset.initialized) {
+    root.dataset.initialized = 'true';
+
+    const $ = <T extends HTMLElement>(id: string) => root.querySelector<T>(`#${id}`);
+    const safeJSON = <T,>(value: string | null, fallback: T): T => {
+      try { return value ? JSON.parse(value) as T : fallback; } catch { return fallback; }
+    };
+    const configKey = 'lg-chat-config-v1';
+    const sessionsKey = 'lg-chat-sessions-v1';
+
+    const defaultConfig: ChatConfig = {
+      api: { base: '', key: '', model: '' },
+      local: { base: '', key: '', model: '' },
+      mode: 'api',
+      webProvider: 'deepseek',
+    };
+    let config = safeJSON<ChatConfig>(localStorage.getItem(configKey), defaultConfig);
+    let sessions = safeJSON<ChatSession[]>(localStorage.getItem(sessionsKey), []);
+    let activeId = sessions[0]?.id || '';
+    let sending = false;
+
+    const persistConfig = () => localStorage.setItem(configKey, JSON.stringify(config));
+    const persistSessions = () => localStorage.setItem(sessionsKey, JSON.stringify(sessions));
+    const toast = (message: string) => {
+      const el = $('cw-toast');
+      if (!el) return;
+      el.textContent = message;
+      el.classList.add('show');
+      window.setTimeout(() => el.classList.remove('show'), 2200);
+    };
+    const showError = (message: string) => {
+      const el = $('cw-error');
+      if (el) { el.textContent = message; el.hidden = false; }
+    };
+    const clearError = () => { const el = $('cw-error'); if (el) el.hidden = true; };
+
+    const current = () => sessions.find((s) => s.id === activeId);
+    const escapeHTML = (value: string) => value.replace(/[&<>"']/g, (c) => ({
+      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;',
+    })[c] || c);
+
+    const renderMessages = () => {
+      const area = $('cw-messages');
+      if (!area) return;
+      const session = current();
+      if (!session || !session.messages.length) {
+        area.innerHTML = `<div class="cw-welcome" id="cw-welcome"><div class="cw-welcome-icon">AI</div><h2>有什么可以帮你？</h2><p>先配置连接方式，然后发送你的第一条消息。</p><div class="cw-prompts"><button type="button" data-prompt="请介绍一下你自己。">介绍一下你自己</button><button type="button" data-prompt="帮我解释一个复杂的技术概念。">解释技术概念</button><button type="button" data-prompt="帮我制定一个清晰的项目计划。">制定项目计划</button></div></div>`;
+        return;
+      }
+      area.innerHTML = session.messages.map((m) =>
+        `<article class="cw-message ${m.role}"><div class="cw-message-role">${m.role === 'user' ? '你' : 'AI'}</div><div class="cw-message-body">${escapeHTML(m.content)}</div></article>`
+      ).join('');
+      area.scrollTop = area.scrollHeight;
+    };
+
+    const renderHistory = () => {
+      const list = $('cw-history-list');
+      if (!list) return;
+      list.innerHTML = sessions.slice().sort((a,b) => b.updatedAt-a.updatedAt).map((s) =>
+        `<div class="cw-history-item ${s.id === activeId ? 'active' : ''}" data-session="${escapeHTML(s.id)}"><span>${escapeHTML(s.title)}</span><button type="button" data-delete-session="${escapeHTML(s.id)}" aria-label="删除对话">×</button></div>`
+      ).join('');
+      const session = current();
+      const title = $('cw-chat-title');
+      if (title) title.textContent = session?.title || '新对话';
+      renderMessages();
+    };
+
+    const newSession = () => {
+      const id = crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`;
+      const session: ChatSession = { id, title: '新对话', updatedAt: Date.now(), messages: [] };
+      sessions.unshift(session);
+      activeId = id;
+      persistSessions();
+      renderHistory();
+    };
+
+    const setMode = (mode: ChatMode) => {
+      config.mode = mode;
+      persistConfig();
+      root.querySelectorAll<HTMLElement>('[data-mode]').forEach((el) => {
+        const active = el.dataset.mode === mode;
+        el.classList.toggle('is-active', active);
+        el.setAttribute('aria-selected', String(active));
+      });
+      root.querySelectorAll<HTMLElement>('[data-config-panel]').forEach((el) => {
+        el.hidden = el.dataset.configPanel !== mode;
+      });
+      const panel = $('cw-config');
+      if (panel) panel.hidden = false;
+      const status = $('cw-connection-label');
+      const dot = root.querySelector<HTMLElement>('.cw-status-dot');
+      if (mode === 'web') {
+        if (status) status.textContent = '网页账号模式：官方网页独立使用，尚未集成到聊天窗口';
+        if (dot) dot.classList.remove('good');
+      } else {
+        const c = config[mode];
+        const ready = !!(c.base.trim() && c.model.trim());
+        if (status) status.textContent = ready ? `${mode === 'api' ? '云端 API' : '本地模型'}配置已保存` : '尚未配置连接';
+        if (dot) dot.classList.toggle('good', ready);
+      }
+      const model = $('cw-chat-model');
+      if (model) model.textContent = mode === 'web' ? '第三方官方网页' : (config[mode].model || '尚未选择模型');
+    };
+
+    const fillConfig = () => {
+      $('cw-api-base')!.value = config.api.base;
+      $('cw-api-key')!.value = config.api.key;
+      $('cw-api-model')!.value = config.api.model;
+      $('cw-local-base')!.value = config.local.base;
+      $('cw-local-key')!.value = config.local.key;
+      $('cw-local-model')!.value = config.local.model;
+      $('cw-web-provider')!.value = config.webProvider;
+      setMode(config.mode);
+    };
+
+    const normalizeEndpoint = (base: string) => {
+      const value = base.trim().replace(/\/+$/, '');
+      if (!value) throw new Error('请先填写 API 地址');
+      if (!/^https?:\/\//i.test(value)) throw new Error('API 地址必须以 http:// 或 https:// 开头');
+      if (value.endsWith('/chat/completions')) return value;
+      return `${value}/chat/completions`;
+    };
+
+    const saveModeConfig = (mode: 'api' | 'local') => {
+      const prefix = mode === 'api' ? 'cw-api-' : 'cw-local-';
+      const base = $<HTMLInputElement>(prefix + 'base')!.value.trim();
+      const key = $<HTMLInputElement>(prefix + 'key')!.value.trim();
+      const model = $<HTMLInputElement>(prefix + 'model')!.value.trim();
+      if (!base || !model) { toast('请填写 API 地址和模型名称'); return; }
+      try { normalizeEndpoint(base); } catch (e) { toast((e as Error).message); return; }
+      config[mode] = { base, key, model };
+      config.mode = mode;
+      persistConfig();
+      setMode(mode);
+      toast('配置已保存在当前浏览器');
+    };
+
+    const sendToModel = async (messages: ChatMessage[]) => {
+      const mode = config.mode;
+      if (mode === 'web') throw new Error('网页账号模式暂未获得平台授权适配，请使用官方网页，或切换到 API 模式。');
+      const c = config[mode];
+      if (!c.base || !c.model) throw new Error('请先配置 API 地址和模型名称。');
+      const endpoint = normalizeEndpoint(c.base);
+      const headers: Record<string,string> = { 'Content-Type':'application/json' };
+      if (c.key) headers.Authorization = `Bearer ${c.key}`;
+
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers,
+        mode: 'cors',
+        body: JSON.stringify({
+          model: c.model,
+          messages: messages.map((m) => ({ role:m.role, content:m.content })),
+          stream: false,
+        }),
+      });
+      if (!response.ok) {
+        const detail = await response.text().catch(() => '');
+        throw new Error(`模型接口请求失败（HTTP ${response.status}）${detail ? `：${detail.slice(0,300)}` : ''}`);
+      }
+      const data = await response.json();
+      const answer = data?.choices?.[0]?.message?.content;
+      if (typeof answer === 'string') return answer;
+      if (Array.isArray(answer)) return answer.map((part: any) => part.text || '').join('');
+      throw new Error('接口返回成功，但没有找到 choices[0].message.content。请确认服务兼容 OpenAI Chat Completions 格式。');
+    };
+
+    const sendMessage = async (content: string) => {
+      if (sending) return;
+      clearError();
+      const mode = config.mode;
+      if (mode === 'web') {
+        showError('网页账号模式目前仅提供官方网页入口，尚未接入第三方账号会话。请切换到云端 API 或本地模型 API。');
+        return;
+      }
+      const c = config[mode];
+      if (!c.base || !c.model) {
+        showError('请先点击“配置连接”，填写 API 地址和模型名称并保存。');
+        return;
+      }
+      if (!activeId) newSession();
+      const session = current();
+      if (!session) return;
+      session.messages.push({ role:'user', content });
+      if (session.messages.length === 1) session.title = content.slice(0,28);
+      session.updatedAt = Date.now();
+      persistSessions();
+      renderHistory();
+
+      const send = $('cw-send') as HTMLButtonElement;
+      sending = true;
+      if (send) { send.disabled = true; send.textContent = '思考中…'; }
+      try {
+        const answer = await sendToModel(session.messages);
+        session.messages.push({ role:'assistant', content:answer || '模型返回了空内容。' });
+        session.updatedAt = Date.now();
+        persistSessions();
+        renderHistory();
+      } catch (error) {
+        const message = error instanceof Error ? error.message : '请求失败，请检查配置和网络。';
+        showError(message);
+        session.messages.pop();
+        persistSessions();
+        renderHistory();
+      } finally {
+        sending = false;
+        if (send) { send.disabled = false; send.textContent = '发送 ↑'; }
+      }
+    };
+
+    root.querySelectorAll<HTMLElement>('[data-mode]').forEach((el) => {
+      el.addEventListener('click', () => setMode(el.dataset.mode as ChatMode));
+    });
+    $('cw-config-toggle')?.addEventListener('click', () => {
+      const panel = $('cw-config');
+      if (panel) panel.hidden = !panel.hidden;
+    });
+    $('cw-save-api')?.addEventListener('click', () => saveModeConfig('api'));
+    $('cw-save-local')?.addEventListener('click', () => saveModeConfig('local'));
+    $('cw-web-provider')?.addEventListener('change', (event) => {
+      const provider = (event.currentTarget as HTMLSelectElement).value;
+      config.webProvider = provider;
+      persistConfig();
+      const urls: Record<string,string> = {
+        deepseek:'https://chat.deepseek.com/',
+        doubao:'https://www.doubao.com/chat/',
+        chatgpt:'https://chatgpt.com/',
+      };
+      const link = $('cw-web-link') as HTMLAnchorElement;
+      link.href = urls[provider] || urls.deepseek;
+      link.textContent = `打开${provider === 'deepseek' ? 'DeepSeek' : provider === 'doubao' ? '豆包' : 'ChatGPT'}官方网页 ↗`;
+    });
+    root.querySelectorAll<HTMLButtonElement>('[data-reveal]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const input = $(button.dataset.reveal!) as HTMLInputElement;
+        input.type = input.type === 'password' ? 'text' : 'password';
+        button.textContent = input.type === 'password' ? '显示' : '隐藏';
+      });
+    });
+    $('cw-new-chat')?.addEventListener('click', newSession);
+    $('cw-clear-chat')?.addEventListener('click', () => {
+      const session = current();
+      if (!session) return;
+      if (!confirm('确定清空当前对话内容？')) return;
+      session.messages = [];
+      session.title = '新对话';
+      persistSessions();
+      renderHistory();
+    });
+    $('cw-history-list')?.addEventListener('click', (event) => {
+      const target = event.target as HTMLElement;
+      const del = target.closest<HTMLElement>('[data-delete-session]');
+      if (del) {
+        event.stopPropagation();
+        const id = del.dataset.deleteSession!;
+        sessions = sessions.filter((s) => s.id !== id);
+        if (activeId === id) activeId = sessions[0]?.id || '';
+        persistSessions();
+        renderHistory();
+        return;
+      }
+      const item = target.closest<HTMLElement>('[data-session]');
+      if (item) { activeId = item.dataset.session!; renderHistory(); }
+    });
+    $('cw-composer')?.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const input = $('cw-input') as HTMLTextAreaElement;
+      const value = input.value.trim();
+      if (!value) return;
+      input.value = '';
+      void sendMessage(value);
+    });
+    $('cw-input')?.addEventListener('keydown', (event) => {
+      const e = event as KeyboardEvent;
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        $('cw-composer')?.dispatchEvent(new Event('submit', { bubbles:true, cancelable:true }));
+      }
+    });
+    $('cw-messages')?.addEventListener('click', (event) => {
+      const target = event.target as HTMLElement;
+      const prompt = target.closest<HTMLButtonElement>('[data-prompt]');
+      if (prompt) {
+        const input = $('cw-input') as HTMLTextAreaElement;
+        input.value = prompt.dataset.prompt || '';
+        input.focus();
+      }
+    });
+
+    fillConfig();
+    if (!activeId && sessions.length === 0) newSession();
+    renderHistory();
+    const updateModelLabel = () => {
+      const model = $('cw-chat-model');
+      if (model) model.textContent = config.mode === 'web' ? '第三方官方网页' : (config[config.mode].model || '尚未选择模型');
+    };
+    updateModelLabel();
+  }
+</script>
