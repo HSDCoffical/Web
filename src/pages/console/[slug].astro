@@ -2001,6 +2001,315 @@ const metadata = { title: page.title };
     .network-page .network-flow-card {
       padding: 14px;
     }
+  }/* ==========================================
+   凉宫数据 AI Network
+   部署节点页面移动端优化
+   作用范围：仅 .nodes-page
+========================================== */
+
+@media (max-width: 600px) {
+  /* 页面整体 */
+  .nodes-page {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding-bottom: 12px;
+    min-width: 0;
   }
+
+  /* 页面标题 */
+  .nodes-page .nodes-heading {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 17px;
+  }
+
+  .nodes-page .nodes-heading > div {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .nodes-page .nodes-heading h1 {
+    font-size: 24px;
+    line-height: 1.4;
+  }
+
+  .nodes-page .nodes-heading p {
+    font-size: 14px;
+    line-height: 1.75;
+  }
+
+  .nodes-page #node-create-open {
+    width: 100%;
+    min-height: 48px;
+    justify-content: center;
+    border-radius: 12px;
+  }
+
+  /* 统计卡片：两列 */
+  .nodes-page .nodes-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 11px;
+  }
+
+  .nodes-page .nodes-stat {
+    display: flex;
+    min-width: 0;
+    min-height: 112px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 7px;
+    padding: 15px;
+    box-sizing: border-box;
+    border-radius: 15px;
+  }
+
+  .nodes-page .nodes-stat-label {
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  .nodes-page .nodes-stat-value {
+    margin-top: 0;
+    font-size: 26px;
+    line-height: 1.25;
+  }
+
+  /* 节点列表面板 */
+  .nodes-page .nodes-panel {
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    border-radius: 16px;
+  }
+
+  .nodes-page .nodes-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 17px;
+  }
+
+  .nodes-page .nodes-panel-head h2 {
+    font-size: 18px;
+  }
+
+  .nodes-page .nodes-panel-head p {
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+  .nodes-page #nodes-refresh {
+    flex-shrink: 0;
+    min-width: 76px;
+    min-height: 42px;
+  }
+
+  /* 表格改为手机卡片布局 */
+  .nodes-page .nodes-table-wrap {
+    width: 100%;
+    overflow: visible;
+    padding: 12px;
+    box-sizing: border-box;
+  }
+
+  .nodes-page .nodes-table {
+    display: block;
+    width: 100%;
+    white-space: normal;
+    border-collapse: separate;
+  }
+
+  .nodes-page .nodes-table thead {
+    display: none;
+  }
+
+  .nodes-page .nodes-table tbody {
+    display: grid;
+    width: 100%;
+    gap: 12px;
+  }
+
+  .nodes-page .nodes-table tbody tr {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    flex-direction: column;
+    padding: 13px;
+    box-sizing: border-box;
+    border: 1px solid var(--color-border, #e5e7eb);
+    border-radius: 12px;
+    background: var(--color-card, #fff);
+  }
+
+  .nodes-page .nodes-table td {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 9px 0;
+    box-sizing: border-box;
+    border: 0;
+    border-bottom: 1px solid var(--color-border, #e5e7eb);
+    font-size: 12px;
+    line-height: 1.6;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  /* 节点名称和 ID */
+  .nodes-page .nodes-table td:first-child {
+    display: block;
+    padding: 4px 0 12px;
+  }
+
+  .nodes-page .nodes-name-cell {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    align-items: center;
+    gap: 11px;
+  }
+
+  .nodes-page .nodes-name-cell > span:last-child {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .nodes-page .nodes-name-cell strong {
+    display: block;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .nodes-page .nodes-name-cell small {
+    display: block;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    font-size: 10px;
+    line-height: 1.6;
+  }
+
+  /* 字段标题 */
+  .nodes-page .nodes-table td:nth-child(2)::before {
+    content: "运行平台";
+  }
+
+  .nodes-page .nodes-table td:nth-child(3)::before {
+    content: "节点状态";
+  }
+
+  .nodes-page .nodes-table td:nth-child(4)::before {
+    content: "最后心跳";
+  }
+
+  .nodes-page .nodes-table td:nth-child(5)::before {
+    content: "节点操作";
+  }
+
+  .nodes-page .nodes-table td:nth-child(n+2)::before {
+    flex: 0 0 auto;
+    color: var(--color-muted, #6b7280);
+    font-size: 12px;
+  }
+
+  /* 操作按钮 */
+  .nodes-page .nodes-table td:last-child {
+    padding-top: 12px;
+    padding-bottom: 2px;
+    border-bottom: 0;
+  }
+
+  .nodes-page .nodes-row-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .nodes-page .nodes-action-btn {
+    min-height: 34px;
+    padding: 6px 13px;
+  }
+
+  /* 连接说明 */
+  .nodes-page .nodes-help {
+    padding: 16px;
+    border-radius: 14px;
+    gap: 12px;
+  }
+
+  .nodes-page .nodes-help p {
+    font-size: 12px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+  }
+
+  /* 空状态 */
+  .nodes-page .nodes-empty {
+    padding: 34px 16px;
+  }
+
+  /* 弹窗 */
+  .nodes-page .nodes-modal {
+    padding: 12px;
+  }
+
+  .nodes-page .nodes-modal-card {
+    width: 100%;
+    max-height: 88vh;
+  }
+
+  .nodes-page .nodes-modal-body {
+    padding: 16px;
+  }
+}
+
+/* 小屏手机 */
+@media (max-width: 380px) {
+  .nodes-page .nodes-stats {
+    gap: 8px;
+  }
+
+  .nodes-page .nodes-stat {
+    min-height: 104px;
+    padding: 12px;
+  }
+
+  .nodes-page .nodes-stat-label {
+    font-size: 12px;
+  }
+
+  .nodes-page .nodes-stat-value {
+    font-size: 23px;
+  }
+
+  .nodes-page .nodes-panel-head {
+    padding: 14px;
+  }
+
+  .nodes-page .nodes-table-wrap {
+    padding: 9px;
+  }
+}
+
+/* 暗色模式 */
+:global(html.dark) .nodes-page .nodes-table tbody tr {
+  background: var(--color-card, #171b24);
+}
+
+:global(html.dark) .nodes-page .nodes-table td {
+  border-color: var(--color-border, #303746);
+}
 </style>
 
