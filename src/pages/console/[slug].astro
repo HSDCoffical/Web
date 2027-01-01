@@ -42,9 +42,10 @@ const metadata = { title: page.title };
             连接本地模型与云端应用，构建开放的 AI 模型网络。
           </div>
         </div>
-        <span class="network-status">
-          <i></i>
-          网络控制台已就绪
+
+        <span class="network-status" id="network-status">
+          <i id="network-status-dot"></i>
+          <span id="network-status-label">正在获取网络状态...</span>
         </span>
       </div>
 
@@ -79,39 +80,47 @@ const metadata = { title: page.title };
         </div>
       </section>
 
-      <div class="network-section-title">
+      <div class="network-section-title network-overview-heading">
         <div>
           <h2>网络概览</h2>
-          <p>当前平台接入能力与服务状态</p>
+          <p>当前平台接入能力与服务状态 · 每 30 秒自动更新</p>
         </div>
+
+        <button
+          type="button"
+          class="network-refresh"
+          id="network-refresh"
+        >
+          ↻ 刷新数据
+        </button>
       </div>
 
-      <section class="network-stats">
+      <section class="network-stats" id="network-stats">
         <div class="lg-card network-stat">
           <div class="network-stat-top">
             <span>部署节点</span>
             <span class="network-stat-icon">◇</span>
           </div>
-          <strong>—</strong>
-          <small>节点服务尚未接入</small>
+          <strong id="network-node-total">—</strong>
+          <small>当前账号注册的全部节点</small>
         </div>
 
         <div class="lg-card network-stat">
           <div class="network-stat-top">
-            <span>在线模型</span>
+            <span>在线节点</span>
             <span class="network-stat-icon">◈</span>
           </div>
-          <strong>—</strong>
-          <small>等待节点注册</small>
+          <strong id="network-node-online">—</strong>
+          <small>最近 90 秒内有心跳的节点</small>
         </div>
 
         <div class="lg-card network-stat">
           <div class="network-stat-top">
-            <span>API 请求</span>
+            <span>离线节点</span>
             <span class="network-stat-icon">↗</span>
           </div>
-          <strong>—</strong>
-          <small>统计接口尚未接入</small>
+          <strong id="network-node-offline">—</strong>
+          <small>当前未连接的节点</small>
         </div>
 
         <div class="lg-card network-stat">
@@ -119,8 +128,8 @@ const metadata = { title: page.title };
             <span>网络状态</span>
             <span class="network-stat-icon">◎</span>
           </div>
-          <strong class="network-state-text">准备中</strong>
-          <small>等待部署网络服务</small>
+          <strong class="network-state-text" id="network-state-text">检测中</strong>
+          <small id="network-state-message">正在连接网络服务</small>
         </div>
       </section>
 
@@ -193,8 +202,8 @@ const metadata = { title: page.title };
         <div>
           <strong>当前开发状态</strong>
           <p>
-            AI Network 控制台前端已建立，节点注册、心跳检测、远程连接、
-            API 转发及权限管理仍需后续开发。当前页面不会显示虚构的节点数据。
+            AI Network 已接入实时节点统计接口。节点注册、心跳检测、
+            远程连接、API 转发及权限管理仍在开发中。
           </p>
         </div>
       </section>
@@ -215,6 +224,160 @@ const metadata = { title: page.title };
     </div>
   )}
 </Layout>
+
+<script>
+  const overviewApi = '/api/network/overview';
+
+  let networkRefreshTimer: number | undefined;
+
+  async function loadNetworkOverview() {
+    const statusLabel = document.getElementById('network-status-label');
+    const statusDot = document.getElementById('network-status-dot');
+
+    const totalElement = document.getElementById('network-node-total');
+    const onlineElement = document.getElementById('network-node-online');
+    const offlineElement = document.getElementById('network-node-offline');
+
+    const stateElement = document.getElementById('network-state-text');
+    const messageElement = document.getElementById('network-state-message');
+
+    if (!totalElement || !onlineElement || !offlineElement) return;
+
+    try {
+      const response = await fetch(overviewApi, {
+        method: 'GET',
+        credentials: 'same-origin',
+        cache: 'no-store',
+        headers: {
+          Accept: 'application/json',
+        },
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || `请求失败（${response.status}）`);
+      }
+
+      const data = result.data;
+      const nodes = data.nodes || {};
+      const network = data.network || {};
+
+      totalElement.textContent = Number(nodes.total ?? 0);
+      onlineElement.textContent = Number(nodes.online ?? 0);
+      offlineElement.textContent = Number(nodes.offline ?? 0);
+
+      const statusMap: Record<string, {
+        label: string;
+        color: string;
+        text: string;
+      }> = {
+        online: {
+          label: '网络运行正常',
+          color: '#16a36a',
+          text: '在线',
+        },
+        warning: {
+          label: '节点连接异常',
+          color: '#d69b38',
+          text: '异常',
+        },
+        offline: {
+          label: '暂无在线节点',
+          color: '#89919d',
+          text: '离线',
+        },
+      };
+
+      const current = statusMap[network.status] || statusMap.offline;
+
+      if (stateElement) {
+        stateElement.textContent = current.text;
+        stateElement.style.color = current.color;
+      }
+
+      if (messageElement) {
+        messageElement.textContent = network.message || current.label;
+      }
+
+      if (statusLabel) {
+        statusLabel.textContent = current.label;
+      }
+
+      if (statusDot) {
+        (statusDot as HTMLElement).style.background = current.color;
+      }
+    } catch (error) {
+      console.error('[AI Network] 获取网络概览失败：', error);
+
+      if (statusLabel) {
+        statusLabel.textContent = '网络数据获取失败';
+      }
+
+      if (statusDot) {
+        (statusDot as HTMLElement).style.background = '#d64545';
+      }
+
+      if (stateElement) {
+        stateElement.textContent = '获取失败';
+        (stateElement as HTMLElement).style.color = '#d64545';
+      }
+
+      if (messageElement) {
+        messageElement.textContent = error instanceof Error
+          ? error.message
+          : '请检查网络连接或重新登录';
+      }
+
+      totalElement.textContent = '—';
+      onlineElement.textContent = '—';
+      offlineElement.textContent = '—';
+    }
+  }
+
+  function startNetworkAutoRefresh() {
+    if (networkRefreshTimer !== undefined) {
+      window.clearInterval(networkRefreshTimer);
+    }
+
+    loadNetworkOverview();
+
+    networkRefreshTimer = window.setInterval(() => {
+      loadNetworkOverview();
+    }, 30000);
+  }
+
+  function setupNetworkPage() {
+    const refreshButton = document.getElementById('network-refresh');
+
+    if (!refreshButton) return;
+
+    if (refreshButton.dataset.bound === 'true') {
+      startNetworkAutoRefresh();
+      return;
+    }
+
+    refreshButton.dataset.bound = 'true';
+
+    refreshButton.addEventListener('click', () => {
+      const button = refreshButton as HTMLButtonElement;
+
+      button.textContent = '刷新中...';
+      button.disabled = true;
+
+      loadNetworkOverview().finally(() => {
+        button.textContent = '↻ 刷新数据';
+        button.disabled = false;
+      });
+    });
+
+    startNetworkAutoRefresh();
+  }
+
+  setupNetworkPage();
+
+  document.addEventListener('astro:page-load', setupNetworkPage);
+</script>
 
 <style>
   .network-page {
@@ -239,6 +402,7 @@ const metadata = { title: page.title };
     height: 7px;
     border-radius: 50%;
     background: #d69b38;
+    transition: background .2s ease;
   }
 
   .network-hero {
@@ -403,6 +567,34 @@ const metadata = { title: page.title };
     font-size: 11px;
     color: var(--lg-m);
     margin: 0;
+  }
+
+  .network-overview-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .network-refresh {
+    padding: 8px 13px;
+    border: 1px solid var(--lg-l);
+    border-radius: 7px;
+    background: var(--lg-p);
+    color: var(--lg-t);
+    font-size: 11px;
+    cursor: pointer;
+    transition: .2s ease;
+  }
+
+  .network-refresh:hover {
+    border-color: var(--lg-b);
+    color: var(--lg-b);
+  }
+
+  .network-refresh:disabled {
+    opacity: .55;
+    cursor: wait;
   }
 
   .network-stats {
@@ -600,6 +792,14 @@ const metadata = { title: page.title };
 
     .network-steps {
       grid-template-columns: 1fr;
+    }
+
+    .network-overview-heading {
+      align-items: flex-start;
+    }
+
+    .network-refresh {
+      flex-shrink: 0;
     }
   }
 </style>
