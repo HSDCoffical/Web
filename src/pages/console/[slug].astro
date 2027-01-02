@@ -3,6 +3,7 @@ import Layout from '~/layouts/PageLayout.astro';
 
 import NetworkPage from '~/components/console/modules/network/NetworkPage.astro';
 import NodesPage from '~/components/console/modules/nodes/NodesPage.astro';
+import MyModelsPage from '~/components/console/modules/mymodels/MyModelsPage.astro';
 import ChatWorkspace from '~/components/console/ChatWorkspace.astro';
 
 export function getStaticPaths() {
@@ -29,7 +30,7 @@ export function getStaticPaths() {
       title: '我的模型',
       sub: '',
       h: '尚未添加模型',
-      p: '你添加或部署的模型会显示在这里。',
+      p: '你在凉宫数据平台下载、收藏或部署的模型会显示在这里。',
     },
     {
       slug: 'api',
@@ -96,6 +97,8 @@ const metadata = { title: page.title };
     <NetworkPage />
   ) : page.slug === 'nodes' ? (
     <NodesPage />
+  ) : page.slug === 'mymodels' ? (
+    <MyModelsPage />
   ) : page.slug === 'chat' ? (
     <ChatWorkspace />
   ) : (
