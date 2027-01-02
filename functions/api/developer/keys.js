@@ -1,4 +1,3 @@
-
 import { getAuthenticatedUser } from "../../_lib/auth.js";
 
 const json = (data, status = 200) => new Response(
@@ -12,6 +11,7 @@ const json = (data, status = 200) => new Response(
   }
 );
 
+// 生成安全随机 API 密钥
 function randomApiKey() {
   const bytes = crypto.getRandomValues(new Uint8Array(32));
 
@@ -28,6 +28,7 @@ function randomApiKey() {
   return `lg_sk_${encoded}`;
 }
 
+// SHA-256 哈希
 async function hashApiKey(key) {
   const digest = await crypto.subtle.digest(
     "SHA-256",
@@ -39,7 +40,7 @@ async function hashApiKey(key) {
     .join("");
 }
 
-// GET：获取当前用户的密钥列表
+// GET：获取当前用户的 API 密钥列表
 export async function onRequestGet({ request, env }) {
   const auth = await getAuthenticatedUser(request, env);
 
@@ -149,6 +150,7 @@ export async function onRequestPost({ request, env }) {
   }
 
   try {
+    // 每个账号最多 20 个未撤销密钥
     const count = await env.DB.prepare(`
       SELECT COUNT(*) AS total
       FROM api_keys
@@ -169,6 +171,7 @@ export async function onRequestPost({ request, env }) {
     const keyHash = await hashApiKey(key);
     const id = crypto.randomUUID();
     const now = Math.floor(Date.now() / 1000);
+
     const keyPrefix = key.slice(0, 12);
     const keyLast4 = key.slice(-4);
 
@@ -218,6 +221,7 @@ export async function onRequestPost({ request, env }) {
         createdAt: now,
       },
     }, 201);
+
   } catch (error) {
     console.error("API key create error:", error);
 
