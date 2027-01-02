@@ -1,0 +1,214 @@
+
+---
+import './nodes.css';
+---
+
+<div class="lg-content nodes-page" data-nodes-page>
+  <div class="lg-head nodes-heading">
+    <div>
+      <div class="lg-eyebrow">LIANGGONG AI NETWORK / NODES</div>
+      <h1>部署节点</h1>
+      <div class="lg-sub">管理你的 AI Network 节点，查看运行状态与连接情况。</div>
+    </div>
+
+    <button type="button" class="lg-btn is-primary" id="node-create-open">
+      + 注册节点
+    </button>
+  </div>
+
+  <section class="nodes-stats">
+    <div class="lg-card nodes-stat">
+      <span>全部节点</span>
+      <strong id="nodes-total">—</strong>
+      <small>当前账号注册的节点</small>
+    </div>
+
+    <div class="lg-card nodes-stat">
+      <span>在线节点</span>
+      <strong id="nodes-online" class="node-green">—</strong>
+      <small>最近 90 秒内有心跳</small>
+    </div>
+
+    <div class="lg-card nodes-stat">
+      <span>离线节点</span>
+      <strong id="nodes-offline" class="node-muted">—</strong>
+      <small>暂未连接的节点</small>
+    </div>
+  </section>
+
+  <section class="lg-card nodes-panel">
+    <div class="nodes-panel-head">
+      <div>
+        <h2>我的节点</h2>
+        <p>管理当前账号下的全部 AI Network 节点</p>
+      </div>
+
+      <button type="button" class="network-refresh" id="nodes-refresh">
+        ↻ 刷新
+      </button>
+    </div>
+
+    <div id="nodes-loading" class="nodes-empty">正在加载节点...</div>
+    <div id="nodes-error" class="nodes-error" hidden></div>
+
+    <div id="nodes-empty" class="nodes-empty" hidden>
+      <div class="nodes-empty-icon">◇</div>
+      <strong>暂时没有部署节点</strong>
+      <p>注册你的第一台设备，加入凉宫数据 AI Network。</p>
+      <button type="button" class="lg-btn is-primary" id="node-create-empty">
+        注册第一个节点
+      </button>
+    </div>
+
+    <div class="nodes-table-wrap" id="nodes-table-wrap" hidden>
+      <table class="nodes-table">
+        <thead>
+          <tr>
+            <th>节点名称</th>
+            <th>平台</th>
+            <th>状态</th>
+            <th>最后心跳</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="nodes-table-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="lg-card nodes-help">
+    <div class="nodes-help-icon">i</div>
+    <div>
+      <strong>节点连接说明</strong>
+      <p>
+        注册节点后，平台会生成独立的节点 ID 和 Token。节点客户端需要使用这组凭据，每 30 秒向心跳接口发送一次请求。仅刷新本页面不会让离线节点自动上线。
+      </p>
+    </div>
+  </section>
+
+  <!-- 注册节点弹窗 -->
+  <div class="nodes-modal" id="node-create-modal" hidden>
+    <div class="nodes-modal-backdrop" data-close-node-modal></div>
+
+    <div class="nodes-modal-card">
+      <div class="nodes-modal-head">
+        <div>
+          <div class="lg-eyebrow">NEW NODE</div>
+          <h2>注册部署节点</h2>
+        </div>
+        <button type="button" class="nodes-close" data-close-node-modal>×</button>
+      </div>
+
+      <form id="node-register-form">
+        <label class="nodes-label" for="node-name">节点名称</label>
+        <input
+          id="node-name"
+          class="nodes-input"
+          maxlength="60"
+          placeholder="例如：我的 Windows 节点"
+          required
+        />
+
+        <label class="nodes-label" for="node-platform">运行平台</label>
+        <select id="node-platform" class="nodes-input">
+          <option value="windows">Windows</option>
+          <option value="linux">Linux</option>
+          <option value="macos">macOS</option>
+          <option value="android">Android</option>
+          <option value="web">Web</option>
+        </select>
+
+        <div id="node-register-error" class="nodes-error" hidden></div>
+
+        <button type="submit" class="lg-btn is-primary nodes-submit" id="node-register-submit">
+          创建节点
+        </button>
+      </form>
+
+      <div id="node-token-result" hidden>
+        <div class="nodes-token-warning">
+          <strong>请立即保存节点 Token</strong>
+          <p>Token 只会在注册成功时显示一次。关闭窗口后无法再次查看。</p>
+        </div>
+
+        <div class="nodes-token-field">
+          <label class="nodes-label">节点 ID</label>
+          <div class="nodes-copy-row">
+            <code id="node-created-id"></code>
+            <button type="button" data-copy-node="id">复制</button>
+          </div>
+        </div>
+
+        <div class="nodes-token-field">
+          <label class="nodes-label">节点 Token</label>
+          <div class="nodes-copy-row">
+            <code id="node-created-token"></code>
+            <button type="button" data-copy-node="token">复制</button>
+          </div>
+        </div>
+
+        <button type="button" class="lg-btn is-primary nodes-submit" id="node-token-finish">
+          我已保存，完成
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 节点详情弹窗 -->
+  <div class="nodes-modal" id="node-detail-modal" hidden>
+    <div class="nodes-modal-backdrop" data-close-detail></div>
+
+    <div class="nodes-modal-card">
+      <div class="nodes-modal-head">
+        <div>
+          <div class="lg-eyebrow">NODE DETAILS</div>
+          <h2>节点详情</h2>
+        </div>
+        <button type="button" class="nodes-close" data-close-detail>×</button>
+      </div>
+
+      <div id="node-detail-content" class="node-detail-content">
+        正在加载...
+      </div>
+    </div>
+  </div>
+
+  <!-- 删除确认弹窗 -->
+  <div class="nodes-modal" id="node-delete-modal" hidden>
+    <div class="nodes-modal-backdrop" data-close-delete></div>
+
+    <div class="nodes-modal-card nodes-delete-card">
+      <div class="nodes-modal-head">
+        <h2>删除节点</h2>
+        <button type="button" class="nodes-close" data-close-delete>×</button>
+      </div>
+
+      <p>
+        确定要删除节点
+        <strong id="node-delete-name" class="nodes-delete-name">该节点</strong>
+        吗？删除后原 Token 将立即失效，此操作无法通过页面撤销。
+      </p>
+
+      <div id="node-delete-error" class="nodes-error" hidden></div>
+
+      <div class="nodes-modal-actions">
+        <button type="button" class="lg-btn" data-close-delete>取消</button>
+        <button type="button" class="lg-btn nodes-danger" id="node-delete-confirm">
+          确认删除
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { initNodesPage } from './nodes';
+
+  const startNodesPage = () => {
+    initNodesPage();
+  };
+
+  document.addEventListener('astro:page-load', startNodesPage);
+  document.addEventListener('DOMContentLoaded', startNodesPage);
+  startNodesPage();
+</script>
