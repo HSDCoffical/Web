@@ -2,7 +2,7 @@
 type NodeItem = {
   id: string;
   name?: string;
-  platform?: string;
+  platform?: string; 
   status?: string;
 };
 
