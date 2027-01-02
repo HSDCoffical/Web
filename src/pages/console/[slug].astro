@@ -5,6 +5,7 @@ import NetworkPage from '~/components/console/modules/network/NetworkPage.astro'
 import NodesPage from '~/components/console/modules/nodes/NodesPage.astro';
 import MyModelsPage from '~/components/console/modules/mymodels/MyModelsPage.astro';
 import ApiManagementPage from '~/components/console/modules/api/ApiManagementPage.astro';
+import ApiKeysPage from '~/components/console/modules/keys/ApiKeysPage.astro';
 import ChatWorkspace from '~/components/console/ChatWorkspace.astro';
 
 export function getStaticPaths() {
@@ -102,6 +103,8 @@ const metadata = { title: page.title };
     <MyModelsPage />
   ) : page.slug === 'api' ? (
     <ApiManagementPage />
+  ) : page.slug === 'keys' ? (
+    <ApiKeysPage />
   ) : page.slug === 'chat' ? (
     <ChatWorkspace />
   ) : (
