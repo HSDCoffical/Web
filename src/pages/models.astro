@@ -697,848 +697,382 @@ const metadata = { title: '模型广场' };
     line-height: 1.5;
   }
 
-  .lg-modelhead .lg-muted {
-    overflow: hidden;
-    margin-top: 3px;
-    font-size: 10px;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .lg-avg {
-    display: flex;
-    flex: 0 0 auto;
-    flex-direction: column;
-    align-items: flex-end;
-    color: #e5a000;
-    font-size: 14px;
-    font-weight: 850;
-  }
-
-  .lg-avg small {
-    margin-top: 3px;
-    color: var(--model-muted);
-    font-size: 9px;
-    font-weight: 500;
-  }
-
-  .lg-modeldesc {
-    display: -webkit-box;
-    min-height: 42px;
-    overflow: hidden;
-    margin: 14px 0 12px;
-    font-size: 12px;
-    line-height: 1.75;
-    opacity: .72;
-    overflow-wrap: anywhere;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-  }
-
-  .lg-modelmeta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-top: 10px;
-  }
-
-  .lg-modelmeta span {
-    max-width: 100%;
-    overflow: hidden;
-    padding: 4px 8px;
-    border: 1px solid rgba(127,127,127,.1);
-    border-radius: 6px;
-    background: rgba(127,127,127,.055);
-    font-size: 10px;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .lg-modelactions {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
-    padding-top: 14px;
-    margin-top: 13px;
-    border-top: 1px solid var(--model-border);
-  }
-
-  .lg-source {
-    margin-right: auto;
-    font-size: 10px;
-    opacity: .55;
-  }
-
-  .lg-modelactions .lg-btn {
-    font-size: 11px;
-  }
-
-  /* =========================
-     GGUF 文件列表
-  ========================= */
-
-  .lg-modelfiles {
-    padding: 12px;
-    margin-top: 12px;
-    border: 1px solid var(--model-border);
-    border-radius: 10px;
-    background: rgba(127,127,127,.045);
-  }
-
-  .lg-modelfiles > b {
-    display: block;
-    margin-bottom: 6px;
-    font-size: 12px;
-  }
-
-  .lg-fileitem {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 8px;
-    padding: 10px 0;
-    border-bottom: 1px solid var(--model-border);
-    font-size: 11px;
-  }
-
-  .lg-fileitem:last-child {
-    border-bottom: 0;
-  }
-
-  .lg-fileitem span {
-    min-width: 0;
-    overflow-wrap: anywhere;
-    line-height: 1.6;
-  }
-
-  .lg-fileitem a {
-    flex: 0 0 auto;
-    color: var(--model-accent);
-    font-weight: 750;
-    text-decoration: none;
-  }
-
-  .lg-fileitem a:hover {
-    text-decoration: underline;
-  }
-
-  /* =========================
-     用户观点与评分
-  ========================= */
-
-  .lg-votetitle {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    margin-top: 17px;
-    margin-bottom: 10px;
-    font-size: 12px;
-    font-weight: 800;
-  }
-
-  .lg-votetitle small {
-    color: var(--model-muted);
-    font-size: 10px;
-    font-weight: 500;
-  }
-
-  .lg-opinion {
-    padding: 11px;
-    margin: 8px 0;
-    border: 1px solid var(--model-border);
-    border-radius: 9px;
-    background: rgba(127,127,127,.035);
-  }
-
-  .lg-opinion p {
-    margin: 0 0 9px;
-    font-size: 12px;
-    line-height: 1.7;
-    overflow-wrap: anywhere;
-  }
-
-  .lg-opfoot {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 9px;
-  }
-
-  .lg-agree,
-  .lg-del {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 4px 7px;
-    border: 1px solid var(--model-border);
-    border-radius: 6px;
-    background: transparent;
-    font-size: 10px;
-    cursor: pointer;
-  }
-
-  .lg-agree.is-selected {
-    border-color: rgba(99,102,241,.35);
-    background: var(--model-accent-soft);
-    color: var(--model-accent);
-  }
-
-  .lg-agree .lg-ico,
-  .lg-del .lg-ico {
-    width: 13px;
-    height: 13px;
-  }
-
-  .lg-optag {
-    padding: 3px 7px;
-    border-radius: 5px;
-    background: var(--model-accent-soft);
-    color: var(--model-accent);
-    font-size: 10px;
-  }
-
-  .lg-author {
-    margin-left: auto;
-    font-size: 10px;
-    opacity: .5;
-  }
-
-  .lg-del {
-    padding: 4px;
-    color: #ef4444;
-  }
-
-  .lg-voteform {
-    margin-top: 12px;
-  }
-
-  .lg-voteform textarea {
-    display: block;
-    width: 100%;
-    min-height: 76px;
-    resize: vertical;
-    padding: 10px 11px;
-    border: 1px solid var(--model-border);
-    border-radius: 9px;
-    outline: none;
-    background: transparent;
-    font-size: 12px;
-    line-height: 1.6;
-    transition: border-color .2s, box-shadow .2s;
-  }
-
-  .lg-voteform textarea:focus {
-    border-color: var(--model-accent);
-    box-shadow: 0 0 0 3px var(--model-accent-soft);
-  }
-
-  .lg-formrow {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 8px;
-  }
-
-  .lg-formrow select {
-    max-width: 130px;
-    height: 32px;
-    padding: 0 7px;
-    border: 1px solid var(--model-border);
-    border-radius: 7px;
-    background: var(--model-card);
-    font-size: 10px;
-  }
-
-  .lg-count {
-    margin-right: auto;
-    font-size: 10px;
-    opacity: .5;
-  }
-
-  .lg-stars {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 3px;
-    margin-top: 9px;
-  }
-
-  .lg-star {
-    padding: 2px;
-    border: 0;
-    background: transparent;
-    color: #aaa;
-    font-size: 20px;
-    cursor: pointer;
-    transition: transform .15s, color .15s;
-  }
-
-  .lg-star:hover {
-    transform: scale(1.2);
-  }
-
-  .lg-star.is-on {
-    color: #f5ad24;
-  }
-
-  .lg-stars small {
-    margin-left: 7px;
-    font-size: 10px;
-    opacity: .55;
-  }
-
-  /* =========================
-     空状态和分页
-  ========================= */
-
-  .lg-models-page .lg-empty {
-    padding: 23px 15px;
-    border: 1px dashed var(--model-border);
-    border-radius: 11px;
-    background: rgba(127,127,127,.025);
-    color: var(--model-muted);
-    font-size: 12px;
-    line-height: 1.8;
-    text-align: center;
-  }
-
-  .lg-pagination {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 17px;
-    margin: 25px 0;
-    font-size: 12px;
-  }
-
-  .lg-pagination button {
-    min-width: 75px;
-  }
-
-  .lg-pagination button:disabled {
-    opacity: .35;
-    cursor: not-allowed;
-  }
-
-  /* =========================
-     社区说明
-  ========================= */
-
-  .lg-community-panel {
-    display: flex;
-    align-items: flex-start;
-    gap: 16px;
-    padding: 22px;
-    margin-top: 30px;
-    border: 1px solid var(--model-border);
-    border-radius: 15px;
-    background:
-      linear-gradient(120deg, rgba(99,102,241,.07), transparent 70%),
-      var(--model-card);
-  }
-
-  .lg-community-icon {
-    display: grid;
-    width: 43px;
-    height: 43px;
-    flex: 0 0 auto;
-    place-items: center;
-    border-radius: 12px;
-    background: var(--model-accent-soft);
-    color: var(--model-accent);
-    font-size: 23px;
-  }
-
-  .lg-community-content {
-    min-width: 0;
-    flex: 1;
-  }
-
-  .lg-community-content h2 {
-    margin: 5px 0 7px;
-    font-size: 17px;
-    font-weight: 800;
-  }
-
-  .lg-community-content > p {
-    margin: 0;
-    font-size: 12px;
-    line-height: 1.8;
-    opacity: .68;
-  }
-
-  .lg-community-bottom {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 13px;
-  }
-
-  .lg-community-note {
-    margin-top: 12px !important;
-    font-size: 10px !important;
-    opacity: .45 !important;
-  }
-
-  /* =========================
-     错误提示
-  ========================= */
-
-  .lg-models-page .lg-error {
-    color: #dc2626;
-    font-size: 11px;
-    line-height: 1.7;
-  }
-
-  /* =========================
-     平板适配
-  ========================= */
-
-  @media (max-width: 900px) {
-    .lg-models-page .lg-hero {
-      padding: 29px;
-    }
-
-    .lg-hero-decoration {
-      right: 7%;
-      opacity: .7;
-    }
-
-    .lg-modelgrid {
-      grid-template-columns: 1fr;
-    }
-
-    .lg-toolbar {
-      grid-template-columns: minmax(0, 1fr) 150px 150px;
-    }
-  }
-
-  /* =========================
-     手机适配
-  ========================= */
-
-  @media (max-width: 600px) {
-    .lg-models-page {
-      padding-bottom: 30px;
-    }
-
-    .lg-models-page .lg-hero {
-      display: block;
-      min-height: 0;
-      padding: 25px 20px;
-      margin-bottom: 25px;
-      border-radius: 16px;
-    }
-
-    .lg-hero h1 {
-      font-size: 34px;
-    }
-
-    .lg-hero .lg-sub {
-      max-width: 100%;
-      font-size: 12px;
-    }
-
-    .lg-hero-decoration {
-      top: 25px;
-      right: -50px;
-      width: 130px;
-      height: 130px;
-      transform: none;
-      opacity: .3;
-    }
-
-    .lg-orbit-core {
-      width: 54px;
-      height: 54px;
-      border-radius: 17px;
-      font-size: 20px;
-    }
-
-    .lg-refresh-btn {
-      margin-top: 19px;
-    }
-
-    .lg-section-heading h2 {
-      font-size: 19px;
-    }
-
-    .lg-section-badge {
-      padding: 7px 9px;
-      font-size: 10px;
-    }
-
-    .lg-hot-grid {
-      grid-template-columns: 1fr;
-      gap: 10px;
-    }
-
-    .lg-hot-card {
-      padding: 15px;
-    }
-
-    .lg-hot-card p {
-      min-height: 0;
-    }
-
-    .lg-status-panel {
-      align-items: flex-start;
-      flex-direction: column;
-      gap: 13px;
-      padding: 14px;
-      margin-bottom: 25px;
-    }
-
-    .lg-status-divider {
-      width: 100%;
-      height: 1px;
-    }
-
-    .lg-status-item {
-      width: 100%;
-    }
-
-    .lg-toolbar {
-      grid-template-columns: 1fr 1fr;
-      padding: 10px;
-      gap: 8px;
-    }
-
-    .lg-search-wrap {
-      grid-column: 1 / -1;
-    }
-
-    .lg-toolbar input,
-    .lg-toolbar select {
-      height: 42px;
-      font-size: 11px;
-    }
-
-    .lg-modelgrid {
-      grid-template-columns: 1fr;
-      gap: 12px;
-    }
-
-    .lg-models-page .lg-modelcard {
-      padding: 15px;
-    }
-
-    .lg-modelactions {
-      gap: 7px;
-    }
-
-    .lg-modelactions .lg-btn {
-      padding-inline: 9px;
-    }
-
-    .lg-community-panel {
-      gap: 11px;
-      padding: 16px;
-      margin-top: 23px;
-    }
-
-    .lg-community-icon {
-      width: 36px;
-      height: 36px;
-      font-size: 19px;
-    }
-
-    .lg-community-content h2 {
-      font-size: 15px;
-    }
-
-    .lg-community-bottom {
-      align-items: flex-start;
-      flex-direction: column;
-    }
-
-    .lg-fileitem {
-      align-items: flex-start;
-      flex-direction: column;
-    }
-
-    .lg-fileitem a {
-      padding: 4px 0;
-    }
-  }
-
-  /* 减少动态效果偏好 */
-  @media (prefers-reduced-motion: reduce) {
-    .lg-models-page *,
-    .lg-models-page *::before,
-    .lg-models-page *::after {
-      scroll-behavior: auto !important;
-      animation-duration: .01ms !important;
-      transition-duration: .01ms !important;
-    }
-  }
-</style><style>
-  /* 第二批补充：通用卡片和按钮样式 */
-
-  .lg-models-page .lg-card {
-    min-width: 0;
-    border: 1px solid var(--model-border);
-    border-radius: 14px;
-    background: var(--model-card);
-  }
-
-  .lg-models-page .lg-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    min-height: 35px;
-    padding: 7px 12px;
-    border: 1px solid var(--model-border);
-    border-radius: 8px;
-    background: var(--model-card);
-    color: inherit;
-    font-size: 12px;
-    font-weight: 650;
-    text-decoration: none;
-    cursor: pointer;
-  }
-
-  .lg-models-page .lg-btn.is-sm {
-    min-height: 30px;
-    padding: 5px 9px;
-    font-size: 11px;
-  }
-
-  .lg-models-page .lg-btn.is-primary {
-    border-color: var(--model-accent);
-    background: var(--model-accent);
-    color: #fff;
-  }
-
-  .lg-models-page .lg-tag {
-    display: inline-flex;
-    align-items: center;
-    padding: 4px 8px;
-    border: 1px solid rgba(99,102,241,.2);
-    border-radius: 6px;
-    background: var(--model-accent-soft);
-    color: var(--model-accent);
-    font-size: 10px;
-  }
-</style>
-
-<script>
-  type Opinion = {
-    id: string;
-    text: string;
-    tag: string;
-    likes: number;
-    author?: string;
-  };
-
-  type ModelFile = {
-    filename: string;
-    size: number;
-    download_url: string;
-  };
-
-  type Model = {
-    id: string;
-    name: string;
-    owner: string;
-    repo: string;
-    description: string;
-    downloads: number;
-    likes: number;
-    license: string;
-    tags: string[];
-    model_url: string;
-    has_gguf: boolean;
-    updated_at: string;
-    synced_at: string;
-    opinions: Opinion[];
-    files?: ModelFile[];
-    avg?: number;
-    n?: number;
-  };
-
-  type VoteState = {
-    likes: Record<string, boolean>;
-    own: Opinion[];
-    myRating: number;
-  };
-
-  type WeeklyModel = {
-    model_id: string;
-    name: string;
-    owner: string;
-    repo: string;
-    description: string;
-    model_url: string;
-    weekly_downloads: number;
-    weekly_likes: number;
-    score: number;
-    rank: number;
-    reason: string;
-  };
-
-  // 凉宫数据模型目录 Worker
-  const API_BASE =
-    'https://lianggong-model-catalog.2791389901.workers.dev';
-
-  const TAGS = [
-    '运行体验',
-    '模型能力',
-    '代码能力',
-    '硬件适配',
-    '速度表现',
-    '使用建议',
-    '其他观点'
-  ];
-
-  const MAX = 200;
-  const KEY = 'lg-console-v3-votes';
-  const PAGE_SIZE = 50;
-
-  const store = {
-    get(k: string) {
-      try {
-        return localStorage.getItem(k);
-      } catch {
-        return null;
-      }
-    },
-
-    set(k: string, v: string) {
-      try {
-        localStorage.setItem(k, v);
-      } catch {
-        // 忽略本地存储错误
-      }
-    },
-
-    del(k: string) {
-      try {
-        localStorage.removeItem(k);
-      } catch {
-        // 忽略本地存储错误
-      }
-    }
-  };
+  .lg-modelhead .lg-muted {  const PAGE_SIZE = 12;
+  const OPINION_LIMIT = 5;
+  const STORAGE_KEY = 'lianggong_model_votes_v1';
+
+  const root = document.querySelector<HTMLElement>('[data-lg-models]');
+  const grid = document.querySelector<HTMLElement>('#lg-modelgrid');
+  const hotGrid = document.querySelector<HTMLElement>('#lg-weekly-hot');
+  const searchInput = document.querySelector<HTMLInputElement>('#lg-mq');
+  const tagSelect = document.querySelector<HTMLSelectElement>('#lg-mtag');
+  const sortSelect = document.querySelector<HTMLSelectElement>('#lg-msort');
+  const pagination = document.querySelector<HTMLElement>('#lg-pagination');
+  const pageInfo = document.querySelector<HTMLElement>('#lg-page-info');
+  const prevButton = document.querySelector<HTMLButtonElement>('#lg-prev');
+  const nextButton = document.querySelector<HTMLButtonElement>('#lg-next');
+  const refreshButton = document.querySelector<HTMLButtonElement>('#lg-refresh');
 
   let models: Model[] = [];
-  let weeklyHot: WeeklyModel[] = [];
-  let data: Record<string, VoteState> = {};
-
+  let filteredModels: Model[] = [];
   let currentPage = 1;
-  let totalPages = 1;
   let loading = false;
 
-  const ui = {
-    q: '',
-    tag: 'all',
-    sort: 'downloads'
-  };
-
-  const drafts: Record<string, string> = {};
-  const draftTags: Record<string, string> = {};
-  const fileCache: Record<string, ModelFile[]> = {};
-
-  let toastTimer: number | undefined;
-  let initialized = false;
-
-  const $ = <T extends HTMLElement = HTMLElement>(
-    selector: string
-  ) => document.querySelector<T>(selector);
-
-  function state(id: string): VoteState {
-    if (!data[id]) {
-      data[id] = {
-        likes: {},
-        own: [],
-        myRating: 0
-      };
-    }
-
-    return data[id];
-  }
-
-  function persist() {
-    store.set(KEY, JSON.stringify(data));
-  }
+  const fileCache = new Map<string, ModelFile[]>();
 
   function esc(value: unknown): string {
-    return String(value ?? '').replace(/[&<>"']/g, c => ({
+    return String(value ?? '').replace(/[&<>"']/g, char => ({
       '&': '&amp;',
       '<': '&lt;',
       '>': '&gt;',
       '"': '&quot;',
       "'": '&#39;'
-    })[c] as string);
+    })[char] || char);
   }
 
-  function number(value: unknown): number {
-    const result = Number(value ?? 0);
-    return Number.isFinite(result) ? result : 0;
+  function formatNumber(value: number): string {
+    return new Intl.NumberFormat('zh-CN', {
+      notation: value >= 10000 ? 'compact' : 'standard',
+      maximumFractionDigits: 1
+    }).format(Number(value) || 0);
   }
 
-  function formatNumber(value: unknown): string {
-    return number(value).toLocaleString('zh-CN');
+  function formatDate(value?: string): string {
+    if (!value) return '未知';
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return '未知';
+    return date.toLocaleDateString('zh-CN');
   }
 
-  function formatDate(value: unknown): string {
-    if (!value) return '暂无记录';
+  function readVotes(): Record<string, VoteState> {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch {
+      return {};
+    }
+  }
 
-    const date = new Date(String(value));
+  function saveVotes(data: Record<string, VoteState>): void {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    } catch {
+      console.warn('无法保存本地模型观点数据');
+    }
+  }
 
-    if (Number.isNaN(date.getTime())) {
-      return String(value);
+  function getVoteState(modelId: string): VoteState {
+    const data = readVotes();
+    return data[modelId] || {
+      likes: {},
+      own: [],
+      myRating: 0
+    };
+  }
+
+  function getModelRating(model: Model): {
+    avg: number;
+    count: number;
+  } {
+    const state = getVoteState(model.id);
+    const ratings = Number(model.avg) || 0;
+    const count = Number(model.n) || 0;
+
+    if (state.myRating > 0) {
+      return {
+        avg: ratings,
+        count
+      };
     }
 
-    return date.toLocaleString('zh-CN', {
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit'
+    return {
+      avg: ratings,
+      count
+    };
+  }
+
+  function updateVoteSummary(): void {
+    const summary = document.querySelector<HTMLElement>('#lg-votesummary');
+    if (!summary) return;
+
+    const data = readVotes();
+    const modelCount = Object.keys(data).length;
+    const opinionCount = Object.values(data)
+      .reduce((sum, item) => sum + (item.own?.length || 0), 0);
+
+    summary.textContent =
+      `本地记录 ${modelCount} 个模型 · ${opinionCount} 条观点`;
+  }
+
+  function updateTagOptions(): void {
+    if (!tagSelect) return;
+
+    const tags = new Set<string>();
+
+    models.forEach(model => {
+      (model.tags || []).forEach(tag => {
+        if (tag) tags.add(tag);
+      });
     });
+
+    tagSelect.innerHTML =
+      '<option value="all">全部标签</option>' +
+      [...tags].sort().map(tag =>
+        `<option value="${esc(tag)}">${esc(tag)}</option>`
+      ).join('');
   }
 
-  function notify(message: string) {
-    let toast = document.getElementById('lg-toast');
+  function applyFilters(): void {
+    const keyword = (searchInput?.value || '').trim().toLowerCase();
+    const selectedTag = tagSelect?.value || 'all';
+    const sort = sortSelect?.value || 'downloads';
 
-    if (!toast) {
-      toast = document.createElement('div');
-      toast.id = 'lg-toast';
+    filteredModels = models.filter(model => {
+      const content = [
+        model.name,
+        model.owner,
+        model.repo,
+        model.description,
+        ...(model.tags || [])
+      ].join(' ').toLowerCase();
 
-      toast.style.cssText = [
-        'position:fixed',
-        'left:50%',
-        'bottom:28px',
-        'transform:translateX(-50%)',
-        'z-index:99999',
-        'padding:11px 18px',
-        'border-radius:10px',
-        'background:#1f2937',
-        'color:white',
-        'font-size:13px',
-        'opacity:0',
-        'pointer-events:none',
-        'transition:opacity .2s'
-      ].join(';');
+      const matchesKeyword = !keyword || content.includes(keyword);
+      const matchesTag =
+        selectedTag === 'all' ||
+        (model.tags || []).includes(selectedTag);
 
-      document.body.appendChild(toast);
+      return matchesKeyword && matchesTag;
+    });
+
+    filteredModels.sort((a, b) => {
+      if (sort === 'likes') {
+        return (b.likes || 0) - (a.likes || 0);
+      }
+
+      if (sort === 'rating') {
+        return (Number(b.avg) || 0) - (Number(a.avg) || 0);
+      }
+
+      if (sort === 'newest') {
+        return new Date(b.updated_at || 0).getTime() -
+          new Date(a.updated_at || 0).getTime();
+      }
+
+      return (b.downloads || 0) - (a.downloads || 0);
+    });
+
+    currentPage = 1;
+    drawModels();
+  }
+
+  function drawPagination(): void {
+    if (!pagination || !pageInfo || !prevButton || !nextButton) return;
+
+    const totalPages = Math.max(
+      1,
+      Math.ceil(filteredModels.length / PAGE_SIZE)
+    );
+
+    pagination.hidden = filteredModels.length <= PAGE_SIZE;
+    pageInfo.textContent = `第 ${currentPage} / ${totalPages} 页`;
+    prevButton.disabled = currentPage <= 1;
+    nextButton.disabled = currentPage >= totalPages;
+  }
+
+  function drawModels(): void {
+    if (!grid) return;
+
+    const start = (currentPage - 1) * PAGE_SIZE;
+    const pageModels = filteredModels.slice(start, start + PAGE_SIZE);
+
+    if (!pageModels.length) {
+      grid.innerHTML = `
+        <div class="lg-card lg-empty">
+          没有找到符合条件的模型。
+        </div>
+      `;
+      drawPagination();
+      return;
     }
 
-    toast.textContent = message;
-    toast.style.opacity = '1';
+    grid.innerHTML = pageModels.map(model => {
+      const rating = getModelRating(model);
+      const state = getVoteState(model.id);
+      const opinions = [
+        ...(model.opinions || []),
+        ...(state.own || [])
+      ].slice(0, OPINION_LIMIT);
 
-    clearTimeout(toastTimer);
+      const tags = (model.tags || []).slice(0, 5)
+        .map(tag => `<span>${esc(tag)}</span>`)
+        .join('');
 
-    toastTimer = window.setTimeout(() => {
-      toast.style.opacity = '0';
-    }, 2200);
+      return `
+        <article class="lg-modelcard" data-model="${esc(model.id)}">
+          <div class="lg-modelhead">
+            <div class="lg-modelicon">
+              <svg class="lg-ico" viewBox="0 0 24 24"
+                fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M12 3 3 8l9 5 9-5-9-5Z"/>
+                <path d="m3 12 9 5 9-5M3 16l9 5 9-5"/>
+              </svg>
+            </div>
+
+            <div>
+              <b>${esc(model.name || model.repo || model.id)}</b>
+              <div class="lg-muted">
+                ${esc(model.owner || '')}/${esc(model.repo || '')}
+              </div>
+            </div>
+
+            <div class="lg-avg">
+              ${rating.avg > 0 ? rating.avg.toFixed(1) : '—'}
+              <small>${rating.count} 评分</small>
+            </div>
+          </div>
+
+          <p class="lg-modeldesc">
+            ${esc(model.description || '暂无模型介绍。')}
+          </p>
+
+          <div class="lg-modelmeta">
+            <span>下载 ${formatNumber(model.downloads || 0)}</span>
+            <span>点赞 ${formatNumber(model.likes || 0)}</span>
+            <span>${esc(model.license || '许可证未知')}</span>
+            <span>${model.has_gguf ? '支持 GGUF' : '暂无 GGUF 标记'}</span>
+            ${tags}
+          </div>
+
+          <div class="lg-modelactions">
+            <span class="lg-source">
+              更新于 ${formatDate(model.updated_at)}
+            </span>
+
+            <button class="lg-btn is-sm" type="button"
+              data-files="${esc(model.id)}">
+              GGUF 文件
+            </button>
+
+            <button class="lg-btn is-sm" type="button"
+              data-like="${esc(model.id)}">
+              点赞
+            </button>
+
+            <a class="lg-btn is-sm" href="${esc(model.model_url)}"
+              target="_blank" rel="noopener noreferrer">
+              模型主页
+            </a>
+          </div>
+
+          <div class="lg-modelfiles" id="files-${esc(model.id)}" hidden>
+            <div class="lg-muted">文件列表尚未加载</div>
+          </div>
+
+          <div class="lg-votetitle">
+            <span>模型观点</span>
+            <small>${opinions.length} 条展示</small>
+          </div>
+
+          <div class="lg-opinions">
+            ${opinions.length ? opinions.map(opinion => {
+              const liked = Boolean(state.likes?.[opinion.id]);
+
+              return `
+                <div class="lg-opinion">
+                  <p>${esc(opinion.text)}</p>
+                  <div class="lg-opfoot">
+                    <span class="lg-optag">${esc(opinion.tag)}</span>
+                    <button class="lg-agree ${liked ? 'is-selected' : ''}"
+                      type="button"
+                      data-agree="${esc(model.id)}"
+                      data-opinion="${esc(opinion.id)}">
+                      👍 ${Number(opinion.likes || 0) + (liked ? 1 : 0)}
+                    </button>
+                    <span class="lg-author">
+                      ${esc(opinion.author || '社区用户')}
+                    </span>
+                  </div>
+                </div>
+              `;
+            }).join('') : `
+              <div class="lg-muted" style="font-size:11px">
+                暂无观点，欢迎分享你的使用体验。
+              </div>
+            `}
+          </div>
+
+          <div class="lg-voteform">
+            <textarea
+              maxlength="300"
+              placeholder="分享你的模型体验、性能表现或硬件适配建议..."
+              data-opinion-input="${esc(model.id)}"
+            ></textarea>
+
+            <div class="lg-formrow">
+              <select data-opinion-tag="${esc(model.id)}">
+                ${TAGS.map(tag =>
+                  `<option value="${esc(tag)}">${esc(tag)}</option>`
+                ).join('')}
+              </select>
+
+              <span class="lg-count">最多 300 字</span>
+
+              <button class="lg-btn is-sm is-primary"
+                type="button"
+                data-add="${esc(model.id)}">
+                发布观点
+              </button>
+            </div>
+
+            <div class="lg-stars" data-stars="${esc(model.id)}">
+              ${[1, 2, 3, 4, 5].map(value => `
+                <button class="lg-star ${state.myRating >= value ? 'is-on' : ''}"
+                  type="button"
+                  data-star="${value}"
+                  data-model="${esc(model.id)}"
+                  aria-label="${value} 星">
+                  ★
+                </button>
+              `).join('')}
+              <small>${state.myRating ? `我的评分：${state.myRating}/5` : '给模型评分'}</small>
+            </div>
+          </div>
+        </article>
+      `;
+    }).join('');
+
+    drawPagination();
+  }
+
+  function drawWeeklyHot(items: WeeklyModel[]): void {
+    if (!hotGrid) return;
+
+    if (!items.length) {
+      hotGrid.innerHTML = `
+        <div class="lg-card lg-empty">
+          暂无本周热门数据。
+        </div>
+      `;
+      return;
+    }
+
+    hotGrid.innerHTML = items.slice(0, 3).map(item => `
+      <article class="lg-hot-card">
+        <div class="lg-hot-rank">TOP ${Number(item.rank) || '-'}</div>
+        <h3>${esc(item.name || item.repo || item.model_id)}</h3>
+        <p>${esc(item.description || item.reason || '本周热门模型')}</p>
+
+        <div class="lg-hot-stats">
+          <span>下载 ${formatNumber(item.weekly_downloads || 0)}</span>
+          <span>点赞 ${formatNumber(item.weekly_likes || 0)}</span>
+        </div>
+
+        <a href="${esc(item.model_url || `https://modelscope.cn/models/${item.owner}/${item.repo}`)}"
+          target="_blank" rel="noopener noreferrer">
+          查看模型主页 →
+        </a>
+      </article>
+    `).join('');
   }
 
   async function api<T>(path: string): Promise<T> {
@@ -1550,456 +1084,798 @@ const metadata = { title: '模型广场' };
     });
 
     if (!response.ok) {
-      throw new Error(`API 请求失败：HTTP ${response.status}`);
+      throw new Error(`请求失败：HTTP ${response.status}`);
     }
 
-    return await response.json() as T;
+    return response.json() as Promise<T>;
   }
 
-  function allOps(model: Model): Opinion[] {
-    return (model.opinions || []).concat(
-      state(model.id).own || []
-    );
-  }
-
-  function likeN(opinion: Opinion, s: VoteState): number {
-    return number(opinion.likes) +
-      (s.likes[opinion.id] ? 1 : 0);
-  }
-
-  function rating(model: Model, s: VoteState) {
-    const avg = number(model.avg);
-    const n = number(model.n);
-
-    const count = n + (s.myRating ? 1 : 0);
-
-    return {
-      avg: count
-        ? (avg * n + (s.myRating || 0)) / count
-        : 0,
-      n: count
-    };
-  }
-
-  function totalLikes(model: Model): number {
-    const s = state(model.id);
-
-    return allOps(model).reduce(
-      (total, opinion) => total + likeN(opinion, s),
-      0
-    );
-  }
-
-  function updateSummary() {
-    const el = $('#lg-votesummary');
-
-    if (!el) return;
-
-    const ownCount = Object.values(data).reduce(
-      (total, item) => total + (item.own?.length || 0),
-      0
+  async function loadFiles(id: string): Promise<void> {
+    const container = document.querySelector<HTMLElement>(
+      `#files-${CSS.escape(id)}`
     );
 
-    const ratingCount = Object.values(data).filter(
-      item => item.myRating > 0
-    ).length;
+    if (!container) return;
 
-    el.textContent =
-      `本地已保存：${ownCount} 条观点 · ${ratingCount} 个评分`;
-  }
-
-  // 本周热门卡片
-  function hotCardHTML(
-    model: WeeklyModel,
-    index: number
-  ) {
-    const rank = number(model.rank) || index + 1;
-
-    const modelUrl = model.model_url ||
-      `https://www.modelscope.cn/models/${model.model_id}`;
-
-    return `
-      <article class="lg-hot-card">
-        <span class="lg-hot-rank">TOP ${rank}</span>
-
-        <h3>${esc(model.name || model.model_id)}</h3>
-
-        <p>${esc(model.description || '暂无模型简介')}</p>
-
-        <div class="lg-hot-stats">
-          <span>
-            周新增下载 ${formatNumber(model.weekly_downloads)}
-          </span>
-
-          <span>
-            周新增点赞 ${formatNumber(model.weekly_likes)}
-          </span>
-        </div>
-
-        <a
-          href="${esc(modelUrl)}"
-          target="_blank"
-          rel="noopener noreferrer">
-          查看模型 →
-        </a>
-      </article>
-    `;
-  }
-
-  function drawWeeklyHot() {
-    const root = $('#lg-weekly-hot');
-
-    if (!root) return;
-
-    if (!weeklyHot.length) {
-      root.innerHTML = `
-        <div class="lg-card lg-empty"
-          style="grid-column:1/-1">
-          暂无本周热门数据。首次采集需要积累一定的历史数据后，
-          才能生成榜单。
-        </div>
-      `;
-
+    if (fileCache.has(id)) {
+      drawFiles(container, fileCache.get(id) || []);
       return;
     }
 
-    root.innerHTML = weeklyHot
-      .map(hotCardHTML)
-      .join('');
+    container.hidden = false;
+    container.innerHTML = `
+      <div class="lg-muted">正在获取模型文件...</div>
+    `;
+
+    try {
+      const result = await api<{
+        success?: boolean;
+        model?: {
+          files?: ModelFile[];
+        };
+      }>(`/api/models/${encodeURIComponent(id)}`);
+
+      const files = result.model?.files || [];
+      fileCache.set(id, files);
+      drawFiles(container, files);
+    } catch (error) {
+      container.innerHTML = `
+        <div class="lg-error">
+          文件加载失败：${esc(error instanceof Error ? error.message : '未知错误')}
+        </div>
+      `;
+    }
   }
 
-  // 模型卡片
-  function modelCardHTML(model: Model) {
-    const s = state(model.id);
+  function drawFiles(
+    container: HTMLElement,
+    files: ModelFile[]
+  ): void {
+    container.hidden = false;
 
-    const opinions = allOps(model).slice().sort(
-      (a, b) => likeN(b, s) - likeN(a, s)
-    );
+    if (!files.length) {
+      container.innerHTML = `
+        <div class="lg-muted">该模型暂无可用文件。</div>
+      `;
+      return;
+    }
 
-    const r = rating(model, s);
-
-    const draft = drafts[model.id] || '';
-    const draftTag = draftTags[model.id] || TAGS[0];
-
-    const tags = Array.isArray(model.tags)
-      ? model.tags.slice(0, 5)
-      : [];
-
-    return `
-      <article class="lg-card lg-modelcard">
-
-        <div class="lg-modelhead">
-
-          <span class="lg-modelicon">
-            <svg class="lg-ico">
-              <use href="#lg-i-cube"></use>
-            </svg>
+    container.innerHTML = `
+      <b>模型文件（${files.length}）</b>
+      ${files.map(file => `
+        <div class="lg-fileitem">
+          <span>
+            ${esc(file.filename)}
+            · ${formatNumber(file.size || 0)} bytes
           </span>
 
-          <div>
-            <b>${esc(model.name)}</b>
-
-            <div class="lg-muted">
-              ${esc(model.owner)}/${esc(model.repo)}
-            </div>
-          </div>
-
-          <div class="lg-avg">
-            ★ ${r.avg.toFixed(1)}
-            <small>${r.n} 人评分</small>
-          </div>
-
-        </div>
-
-        <p class="lg-modeldesc">
-          ${esc(model.description || '暂无模型简介')}
-        </p>
-
-        <div class="lg-modelmeta">
-          <span>下载 ${formatNumber(model.downloads)}</span>
-          <span>点赞 ${formatNumber(model.likes)}</span>
-          <span>${esc(model.license || '许可证未注明')}</span>
-
-          ${tags.map(tag => `
-            <span>${esc(tag)}</span>
-          `).join('')}
-        </div>
-
-        <div class="lg-modelactions">
-
-          <span class="lg-source">ModelScope</span>
-
-          <span class="lg-tag">GGUF</span>
-
-          <button
-            class="lg-btn is-sm"
-            type="button"
-            data-files="${esc(model.id)}">
-            查看文件
-          </button>
-
-          <a
-            class="lg-btn is-primary is-sm"
-            href="${esc(model.model_url)}"
+          <a href="${esc(file.download_url)}"
             target="_blank"
             rel="noopener noreferrer">
-            模型主页
+            下载文件 →
           </a>
-
         </div>
-
-        <div
-          class="lg-modelfiles"
-          id="files-${esc(model.id)}"
-          hidden>
-          <div class="lg-muted">文件列表尚未加载</div>
-        </div>
-
-        <div class="lg-votetitle">
-          用户观点与投票
-          <small>${opinions.length} 条观点（本地预览）</small>
-        </div>
-
-        ${
-          opinions.length
-            ? opinions.map(opinion => {
-                const yes = !!s.likes[opinion.id];
-
-                return `
-                  <div class="lg-opinion">
-
-                    <p>${esc(opinion.text)}</p>
-
-                    <div class="lg-opfoot">
-
-                      <button
-                        class="lg-agree ${yes ? 'is-selected' : ''}"
-                        type="button"
-                        data-like="${esc(model.id)}|${esc(opinion.id)}"
-                        aria-pressed="${yes}">
-
-                        <svg class="lg-ico">
-                          <use href="#lg-i-thumb"></use>
-                        </svg>
-
-                        ${yes ? '已赞同' : '赞同'}
-                        ${likeN(opinion, s)}
-
-                      </button>
-
-                      <span class="lg-optag">
-                        ${esc(opinion.tag)}
-                      </span>
-
-                      ${
-                        opinion.author === '我'
-                          ? `
-                            <button
-                              class="lg-del"
-                              type="button"
-                              data-del="${esc(model.id)}|${esc(opinion.id)}"
-                              aria-label="删除我的观点">
-
-                              <svg class="lg-ico">
-                                <use href="#lg-i-trash"></use>
-                              </svg>
-
-                            </button>
-                          `
-                          : ''
-                      }
-
-                      <span class="lg-author">
-                        ${esc(opinion.author || '社区用户')}
-                      </span>
-
-                    </div>
-                  </div>
-                `;
-              }).join('')
-            : `
-              <div class="lg-empty">
-                还没有本地观点，来写第一条吧。
-              </div>
-            `
-        }
-
-        <div class="lg-voteform">
-
-          <textarea
-            id="txt-${esc(model.id)}"
-            maxlength="${MAX}"
-            placeholder="写下你的观点或使用体验...（Ctrl/⌘ + Enter 发布）"
-            aria-label="为模型写观点">${esc(draft)}</textarea>
-
-          <div class="lg-formrow">
-
-            <select
-              id="tag-${esc(model.id)}"
-              data-tagsel="${esc(model.id)}"
-              aria-label="观点标签">
-
-              ${TAGS.map(tag => `
-                <option ${tag === draftTag ? 'selected' : ''}>
-                  ${esc(tag)}
-                </option>
-              `).join('')}
-
-            </select>
-
-            <span class="lg-count" id="cnt-${esc(model.id)}">
-              ${draft.length}/${MAX}
-            </span>
-
-            <button
-              class="lg-btn is-sm"
-              type="button"
-              data-add="${esc(model.id)}">
-              发布观点
-            </button>
-
-          </div>
-
-          <div class="lg-stars" role="group" aria-label="模型评分">
-
-            ${[1, 2, 3, 4, 5].map(n => `
-              <button
-                class="lg-star ${s.myRating >= n ? 'is-on' : ''}"
-                type="button"
-                data-star="${esc(model.id)}|${n}"
-                aria-label="${n} 星"
-                aria-pressed="${s.myRating === n}">
-                ★
-              </button>
-            `).join('')}
-
-            <small>
-              我的评分：
-              ${s.myRating ? `${s.myRating}/5` : '未评分'}
-            </small>
-
-          </div>
-
-        </div>
-      </article>
+      `).join('')}
     `;
   }
 
-  // 渲染模型列表
-  function drawModels() {
+  async function loadModels(): Promise<void> {
+    if (loading) return;
+
+    loading = true;
+
+    if (grid) {
+      grid.innerHTML = `
+        <div class="lg-card lg-empty">
+          正在加载模型目录...
+        </div>
+      `;
+    }
+
+    try {
+      const result = await api<{
+        success?: boolean;
+        data?: Model[];
+        models?: Model[];
+        total?: number;
+      }>('/api/models');
+
+      models = result.data || result.models || [];
+
+      if (!Array.isArray(models)) {
+        models = [];
+      }
+
+      updateTagOptions();
+      applyFilters();
+
+      const count = document.querySelector<HTMLElement>(
+        '#lg-catalog-count'
+      );
+
+      if (count) {
+        count.textContent = `当前收录 ${formatNumber(models.length)} 个模型`;
+      }
+    } catch (error) {
+      if (grid) {
+        grid.innerHTML = `
+          <div class="lg-card lg-empty lg-error">
+            模型目录加载失败：
+            ${esc(error instanceof Error ? error.message : '未知错误')}
+          </div>
+        `;
+      }
+    } finally {
+      loading = false;
+    }
+  }
+
+  async function loadWeeklyHot(): Promise<void> {
+    if (!hotGrid) return;
+
+    try {
+      const result = await api<{
+        success?: boolean;
+        data?: WeeklyModel[];
+        models?: WeeklyModel[];
+        week_start?: string;
+      }>('/api/models/weekly-hot');
+
+      const items = result.data || result.models || [];
+      drawWeeklyHot(Array.isArray(items) ? items : []);
+
+      const week = document.querySelector<HTMLElement>('#lg-hot-week');
+
+      if (week) {
+        week.textContent = result.week_start
+          ? `统计周期：${result.week_start}`
+          : '根据近期模型热度生成';
+      }
+    } catch {
+      hotGrid.innerHTML = `
+        <div class="lg-card lg-empty">
+          热门榜单暂时不可用，请稍后刷新。
+        </div>
+      `;
+    }
+  }
+
+  async function loadSyncStatus(): Promise<void> {
+    try {
+      const result = await api<{
+        success?: boolean;
+        lastSync?: {
+          finished_at?: string;
+          started_at?: string;
+          status?: string;
+        };
+        last_sync?: {
+          finished_at?: string;
+          started_at?: string;
+          status?: string;
+        };
+      }>('/api/models/sync-status');
+
+      const sync = result.lastSync || result.last_sync;
+      const target = document.querySelector<HTMLElement>('#lg-sync-time');
+
+      if (!target) return;
+
+      const time = sync?.finished_at || sync?.started_at;
+
+      target.textContent = time
+        ? `同步时间：${formatDate(time)}`
+        : '同步时间：暂无记录';
+    } catch {
+      const target = document.querySelector<HTMLElement>('#lg-sync-time');
+      if (target) target.textContent = '同步时间：暂不可用';
+    }
+  }
+
+  function addOpinion(modelId: string): void {
+    const input = document.querySelector<HTMLTextAreaElement>(
+      `[data-opinion-input="${CSS.escape(modelId)}"]`
+    );
+
+    const tagSelect = document.querySelector<HTMLSelectElement>(
+      `[data-opinion-tag="${CSS.escape(modelId)}"]`
+    );
+
+    const text = (input?.value || '').trim();
+
+    if (!text) {
+      alert('请先填写观点内容。');
+      return;
+    }
+
+    if (text.length > 300) {
+      alert('观点内容不能超过 300 字。');
+      return;
+    }
+
+    const data = readVotes();
+    const state = data[modelId] || {
+      likes: {},
+      own: [],
+      myRating: 0
+    };
+
+    state.own = state.own || [];
+
+    state.own.unshift({
+      id: `local-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      text,
+      tag: tagSelect?.value || '其他观点',
+      likes: 0,
+      author: '我'
+    });
+
+    state.own = state.own.slice(0, OPINION_LIMIT);
+    data[modelId] = state;
+
+    saveVotes(data);
+    applyFilters();
+    updateVoteSummary();
+  }
+
+  function toggleOpinionLike(modelId: string, opinionId: string): void {
+    const data = readVotes();
+    const state = data[modelId] || {
+      likes: {},
+      own: [],
+      myRating: 0
+    };
+
+    state.likes = state.likes || {};
+    state.likes[opinionId] = !state.likes[opinionId];
+
+    data[modelId] = state;
+    saveVotes(data);
+    applyFilters();
+  }
+
+  function setRating(modelId: string, rating: number): void {
+    if (rating < 1 || rating > 5) return;
+
+    const data = readVotes();
+    const state = data[modelId] || {
+      likes: {},
+      own: [],
+      myRating: 0
+    };
+
+    state.myRating = rating;
+    data[modelId] = state;
+
+    saveVotes(data);
+    applyFilters();
+  }
+
+  function toggleLike(modelId: string): void {
+    const model = models.find(item => item.id === modelId);
+    if (!model) return;
+
+    model.likes = (model.likes || 0) + 1;
+    applyFilters();
+  }
+
+  function resetVotes(): void {
+    if (!confirm('确定清除当前浏览器保存的模型观点、点赞和评分吗？')) {
+      return;
+    }
+
+    localStorage.removeItem(STORAGE_KEY);
+    applyFilters();
+    updateVoteSummary();
+  }
+
+  function updatePagination(direction: number): void {
+    const totalPages = Math.max(
+      1,
+      Math.ceil(filteredModels.length / PAGE_SIZE)
+    );
+
+    currentPage = Math.min(
+      totalPages,
+      Math.max(1, currentPage + direction)
+    );
+
+    drawModels();
+    root?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start'
+    });
+  }
+
+  // 初始化
+  updateVoteSummary();    ${tags.map(tag => `
+      <option value="${esc(tag)}">${esc(tag)}</option>
+    `).join('')}
+    `;
+
+    select.value = tags.includes(current) || current === 'all'
+      ? current
+      : 'all';
+  }
+
+  // 加载模型目录
+  async function loadModels() {
+    if (loading) return;
+
+    loading = true;
+
     const root = $('#lg-modelgrid');
+
+    if (root) {
+      root.innerHTML = `
+        <div class="lg-card lg-empty">
+          正在加载模型目录...
+        </div>
+      `;
+    }
+
+    try {
+      const result = await api<{
+        success?: boolean;
+        data?: Model[];
+        models?: Model[];
+      }>('/api/models');
+
+      models = result.data || result.models || [];
+
+      if (!Array.isArray(models)) {
+        models = [];
+      }
+
+      drawTags();
+      drawModels();
+
+      const count = $('#lg-catalog-count');
+
+      if (count) {
+        count.textContent =
+          `当前收录 ${formatNumber(models.length)} 个模型`;
+      }
+    } catch (error) {
+      if (root) {
+        root.innerHTML = `
+          <div class="lg-card lg-empty lg-error">
+            模型目录加载失败：
+            ${esc(error instanceof Error ? error.message : '未知错误')}
+          </div>
+        `;
+      }
+    } finally {
+      loading = false;
+    }
+  }
+
+  // 加载热门榜单
+  async function loadWeeklyHot() {
+    try {
+      const result = await api<{
+        success?: boolean;
+        data?: WeeklyModel[];
+        models?: WeeklyModel[];
+      }>('/api/models/weekly-hot');
+
+      weeklyHot = result.data || result.models || [];
+
+      if (!Array.isArray(weeklyHot)) {
+        weeklyHot = [];
+      }
+
+      drawWeeklyHot();
+    } catch {
+      const root = $('#lg-weekly-hot');
+
+      if (root) {
+        root.innerHTML = `
+          <div class="lg-card lg-empty">
+            热门榜单暂时不可用，请稍后刷新。
+          </div>
+        `;
+      }
+    }
+  }
+
+  // 加载同步状态
+  async function loadSyncStatus() {
+    try {
+      const result = await api<{
+        success?: boolean;
+        lastSync?: {
+          finished_at?: string;
+          started_at?: string;
+        };
+        last_sync?: {
+          finished_at?: string;
+          started_at?: string;
+        };
+      }>('/api/models/sync-status');
+
+      const sync = result.lastSync || result.last_sync;
+      const target = $('#lg-sync-time');
+
+      if (!target) return;
+
+      const time = sync?.finished_at || sync?.started_at;
+
+      target.textContent = time
+        ? `同步时间：${formatDate(time)}`
+        : '同步时间：暂无记录';
+    } catch {
+      const target = $('#lg-sync-time');
+
+      if (target) {
+        target.textContent = '同步时间：暂不可用';
+      }
+    }
+  }
+
+  // 加载 GGUF 文件
+  async function loadFiles(modelId: string) {
+    const container = $<HTMLElement>(
+      `#files-${CSS.escape(modelId)}`
+    );
+
+    if (!container) return;
+
+    if (fileCache[modelId]) {
+      drawFiles(container, fileCache[modelId]);
+      return;
+    }
+
+    container.hidden = false;
+    container.innerHTML = `
+      <div class="lg-muted">正在获取模型文件...</div>
+    `;
+
+    try {
+      const result = await api<{
+        success?: boolean;
+        model?: {
+          files?: ModelFile[];
+        };
+      }>(`/api/models/${encodeURIComponent(modelId)}`);
+
+      const files = result.model?.files || [];
+
+      fileCache[modelId] = files;
+      drawFiles(container, files);
+    } catch (error) {
+      container.innerHTML = `
+        <div class="lg-error">
+          文件加载失败：
+          ${esc(error instanceof Error ? error.message : '未知错误')}
+        </div>
+      `;
+    }
+  }
+
+  // 渲染 GGUF 文件列表
+  function drawFiles(
+    container: HTMLElement,
+    files: ModelFile[]
+  ) {
+    container.hidden = false;
+
+    if (!files.length) {
+      container.innerHTML = `
+        <div class="lg-muted">该模型暂无可用文件。</div>
+      `;
+      return;
+    }
+
+    container.innerHTML = `
+      <b>模型文件（${files.length}）</b>
+
+      ${files.map(file => `
+        <div class="lg-fileitem">
+          <span>
+            ${esc(file.filename)}
+            · ${formatNumber(file.size)} bytes
+          </span>
+
+          <a
+            href="${esc(file.download_url)}"
+            target="_blank"
+            rel="noopener noreferrer">
+            下载文件 →
+          </a>
+        </div>
+      `).join('')}
+    `;
+  }
+
+  // 发布观点
+  function addOpinion(modelId: string) {
+    const input = $<HTMLTextAreaElement>(
+      `#txt-${CSS.escape(modelId)}`
+    );
+
+    const tagSelect = $<HTMLSelectElement>(
+      `#tag-${CSS.escape(modelId)}`
+    );
+
+    const text = (input?.value || '').trim();
+
+    if (!text) {
+      notify('请先填写观点内容');
+      return;
+    }
+
+    if (text.length > MAX) {
+      notify(`观点不能超过 ${MAX} 字`);
+      return;
+    }
+
+    const s = state(modelId);
+
+    s.own.unshift({
+      id: `local-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      text,
+      tag: tagSelect?.value || TAGS[0],
+      likes: 0,
+      author: '我'
+    });
+
+    persist();
+    drawModels();
+    notify('观点已保存在本地');
+  }
+
+  // 删除自己的观点
+  function deleteOpinion(modelId: string, opinionId: string) {
+    const s = state(modelId);
+
+    s.own = s.own.filter(
+      opinion => opinion.id !== opinionId
+    );
+
+    delete s.likes[opinionId];
+
+    persist();
+    drawModels();
+    notify('观点已删除');
+  }
+
+  // 点赞观点
+  function toggleOpinionLike(modelId: string, opinionId: string) {
+    const s = state(modelId);
+
+    s.likes[opinionId] = !s.likes[opinionId];
+
+    persist();
+    drawModels();
+  }
+
+  // 模型评分
+  function setRating(modelId: string, value: number) {
+    if (value < 1 || value > 5) return;
+
+    state(modelId).myRating = value;
+
+    persist();
+    drawModels();
+    notify(`已评分 ${value}/5`);
+  }
+
+  // 事件监听
+  function bindEvents() {
+    if (initialized) return;
+
+    initialized = true;
+
+    const root = $('#lg-models');
 
     if (!root) return;
 
-    const active = document.activeElement as
-      | HTMLInputElement
-      | HTMLTextAreaElement
-      | null;
+    root.addEventListener('click', event => {
+      const target = event.target as HTMLElement;
 
-    const activeId = active?.id;
-
-    const caret = active && 'selectionStart' in active
-      ? active.selectionStart
-      : null;
-
-    const q = ui.q.trim().toLowerCase();
-
-    let list = models.filter(model => {
-      const opinions = allOps(model);
-
-      if (
-        ui.tag !== 'all' &&
-        !(model.tags || []).includes(ui.tag)
-      ) {
-        return false;
-      }
-
-      const content = [
-        model.name,
-        model.repo,
-        model.owner,
-        model.description,
-        model.license,
-        ...(model.tags || []),
-        ...opinions.map(opinion => opinion.text)
-      ].join(' ').toLowerCase();
-
-      return !q || content.includes(q);
-    });
-
-    if (ui.sort === 'likes') {
-      list.sort(
-        (a, b) => totalLikes(b) - totalLikes(a)
+      const filesButton = target.closest<HTMLElement>(
+        '[data-files]'
       );
-    } else if (ui.sort === 'rating') {
-      list.sort(
-        (a, b) =>
-          rating(b, state(b.id)).avg -
-          rating(a, state(a.id)).avg
-      );
-    } else if (ui.sort === 'newest') {
-      list.sort(
-        (a, b) =>
-          new Date(b.updated_at || b.synced_at || 0).getTime() -
-          new Date(a.updated_at || a.synced_at || 0).getTime()
-      );
-    } else {
-      list.sort(
-        (a, b) =>
-          number(b.downloads) - number(a.downloads)
-      );
-    }
 
-    root.innerHTML = list.length
-      ? list.map(modelCardHTML).join('')
-      : `
-        <div class="lg-card lg-empty"
-          style="grid-column:1/-1">
-          没有找到符合条件的模型，请尝试其他关键词。
-        </div>
-      `;
+      if (filesButton) {
+        const modelId = filesButton.dataset.files;
 
-    if (activeId && activeId !== 'lg-mq') {
-      const element = document.getElementById(activeId) as
-        | HTMLInputElement
-        | HTMLTextAreaElement
-        | null;
+        if (modelId) {
+          const container = $<HTMLElement>(
+            `#files-${CSS.escape(modelId)}`
+          );
 
-      if (element) {
-        element.focus({ preventScroll: true });
+          if (container) {
+            container.hidden = !container.hidden;
 
-        if (
-          caret !== null &&
-          'setSelectionRange' in element
-        ) {
-          try {
-            element.setSelectionRange(caret, caret);
-          } catch {
-            // 忽略不支持的输入类型
+            if (!container.hidden) {
+              loadFiles(modelId);
+            }
           }
         }
-      }
-    }
 
-    updateSummary();
+        return;
+      }
+
+      const addButton = target.closest<HTMLElement>(
+        '[data-add]'
+      );
+
+      if (addButton?.dataset.add) {
+        addOpinion(addButton.dataset.add);
+        return;
+      }
+
+      const deleteButton = target.closest<HTMLElement>(
+        '[data-del]'
+      );
+
+      if (deleteButton?.dataset.del) {
+        const [modelId, opinionId] =
+          deleteButton.dataset.del.split('|');
+
+        if (modelId && opinionId) {
+          deleteOpinion(modelId, opinionId);
+        }
+
+        return;
+      }
+
+      const likeButton = target.closest<HTMLElement>(
+        '[data-like]'
+      );
+
+      if (likeButton?.dataset.like) {
+        const [modelId, opinionId] =
+          likeButton.dataset.like.split('|');
+
+        if (modelId && opinionId) {
+          toggleOpinionLike(modelId, opinionId);
+        }
+
+        return;
+      }
+
+      const starButton = target.closest<HTMLElement>(
+        '[data-star]'
+      );
+
+      if (starButton?.dataset.star) {
+        const [modelId, value] =
+          starButton.dataset.star.split('|');
+
+        if (modelId && value) {
+          setRating(modelId, Number(value));
+        }
+
+        return;
+      }
+    });
+
+    root.addEventListener('input', event => {
+      const target = event.target as HTMLElement;
+
+      if (target instanceof HTMLTextAreaElement) {
+        const modelId = target.id.replace(/^txt-/, '');
+
+        if (!modelId) return;
+
+        drafts[modelId] = target.value;
+
+        const count = $(`#cnt-${CSS.escape(modelId)}`);
+
+        if (count) {
+          count.textContent = `${target.value.length}/${MAX}`;
+        }
+      }
+    });
+
+    root.addEventListener('change', event => {
+      const target = event.target as HTMLElement;
+
+      if (target instanceof HTMLSelectElement) {
+        const modelId = target.dataset.tagsel;
+
+        if (modelId) {
+          draftTags[modelId] = target.value;
+        }
+      }
+    });
+
+    root.addEventListener('keydown', event => {
+      const keyboard = event as KeyboardEvent;
+
+      if (
+        keyboard.key === 'Enter' &&
+        (keyboard.ctrlKey || keyboard.metaKey) &&
+        keyboard.target instanceof HTMLTextAreaElement
+      ) {
+        const modelId = keyboard.target.id.replace(/^txt-/, '');
+
+        if (modelId) {
+          addOpinion(modelId);
+        }
+      }
+    });
+
+    searchInput?.addEventListener('input', () => {
+      ui.q = searchInput.value;
+      currentPage = 1;
+      drawModels();
+    });
+
+    tagSelect?.addEventListener('change', () => {
+      ui.tag = tagSelect.value;
+      currentPage = 1;
+      drawModels();
+    });
+
+    sortSelect?.addEventListener('change', () => {
+      ui.sort = sortSelect.value;
+      currentPage = 1;
+      drawModels();
+    });
+
+    refreshButton?.addEventListener('click', () => {
+      loadModels();
+      loadWeeklyHot();
+      loadSyncStatus();
+    });
+
+    $('#lg-resetvotes')?.addEventListener('click', () => {
+      if (!confirm('确定清除本地保存的观点、点赞和评分吗？')) {
+        return;
+      }
+
+      data = {};
+      persist();
+      drawModels();
+      notify('本地数据已清除');
+    });
+
+    $('#lg-prev')?.addEventListener('click', () => {
+      if (currentPage > 1) {
+        currentPage--;
+        drawModels();
+      }
+    });
+
+    $('#lg-next')?.addEventListener('click', () => {
+      if (currentPage < totalPages) {
+        currentPage++;
+        drawModels();
+      }
+    });
   }
 
-  // 动态生成标签
-  function drawTags() {
-    const select = $('#lg-mtag');
+  // 启动
+  function init() {
+    if (initialized) return;
 
-    if (!select) return;
+    try {
+      const saved = store.get(KEY);
 
-    const current = select.value;
+      if (saved) {
+        const parsed = JSON.parse(saved);
 
-    const tags = [...new Set(
-      models.flatMap(model => model.tags || [])
-    )].sort();
+        if (parsed && typeof parsed === 'object') {
+          data = parsed;
+        }
+      }
+    } catch {
+      data = {};
+    }
 
-    select.innerHTML = `
-      <option value="all">全部标签</option>
+    bindEvents();
 
-      ${tags.map(tag => `
+    loadModels();
+    loadWeeklyHot();
+    loadSyncStatus();
+  }
+
+  init();
+</script>      ${tags.map(tag => `
         <option value="${esc(tag)}">
           ${esc(tag)}
         </option>
