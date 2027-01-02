@@ -2151,6 +2151,8 @@ const metadata = { title: '模型广场' };
 
   // 获取 GGUF 文件
   async function loadFiles(id: string) {
+    const model = models.find(item => item.id === id);
+
     const container = document.getElementById(
       `files-${id}`
     );
@@ -2160,7 +2162,7 @@ const metadata = { title: '模型广场' };
     container.hidden = false;
 
     if (fileCache[id]) {
-      drawFiles(container, fileCache[id]);
+      drawFiles(container, fileCache[id], model);
       return;
     }
 
@@ -2181,7 +2183,7 @@ const metadata = { title: '模型广场' };
 
       fileCache[id] = files;
 
-      drawFiles(container, files);
+      drawFiles(container, files, model);
     } catch (error) {
       container.innerHTML = `
         <div class="lg-error">
@@ -2199,7 +2201,8 @@ const metadata = { title: '模型广场' };
   // 渲染 GGUF 文件
   function drawFiles(
     container: HTMLElement,
-    files: ModelFile[]
+    files: ModelFile[],
+    model?: Model
   ) {
     if (!files.length) {
       container.innerHTML = `
@@ -2230,7 +2233,15 @@ const metadata = { title: '模型广场' };
           <a
             href="${esc(file.download_url)}"
             target="_blank"
-            rel="noopener noreferrer">
+            rel="noopener noreferrer"
+            data-model-download
+            data-model-id="${esc(model?.id || '')}"
+            data-model-name="${esc(model?.name || model?.repo || '')}"
+            data-model-owner="${esc(model?.owner || '')}"
+            data-model-repo="${esc(model?.repo || '')}"
+            data-file-name="${esc(file.filename)}"
+            data-file-size="${Number(file.size) || 0}"
+            data-download-url="${esc(file.download_url)}">
             下载文件 →
           </a>
 
@@ -2407,6 +2418,38 @@ const metadata = { title: '模型广场' };
     });
 
     const grid = $('#lg-modelgrid');
+
+    // 下载记录：记录用户点击发起下载的行为，不代表文件已完整下载。
+    grid?.addEventListener('click', event => {
+      const link = (event.target as HTMLElement).closest<HTMLAnchorElement>(
+        'a[data-model-download]'
+      );
+      if (!link) return;
+
+      const d = link.dataset;
+      const payload = {
+        modelId: d.modelId || '',
+        modelName: d.modelName || '',
+        modelOwner: d.modelOwner || '',
+        modelRepo: d.modelRepo || '',
+        fileName: d.fileName || '',
+        fileSize: Number(d.fileSize) || 0,
+        downloadUrl: d.downloadUrl || link.href
+      };
+
+      void fetch('/api/my-models/download', {
+        method: 'POST',
+        credentials: 'same-origin',
+        keepalive: true,
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json'
+        },
+        body: JSON.stringify(payload)
+      }).catch(error => {
+        console.warn('模型下载记录请求失败：', error);
+      });
+    });
 
     // 模型卡片按钮事件
     grid?.addEventListener('click', event => {
