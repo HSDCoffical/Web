@@ -15,17 +15,17 @@
  * 当前版本：非流式请求
  */
 
-import { authenticateApiKey } from "../../../_lib/api-key-auth.js";
+import { authenticateApiKey } from "../../_lib/api-key-auth.js";
 
 import {
   reserveApiKeyTokens,
   settleApiKeyTokens,
   releaseApiKeyTokens,
-} from "../../../_lib/api-token-quota.js";
+} from "../../_lib/api-token-quota.js";
 
 import {
   recordApiRequest,
-} from "../../../_lib/api-usage.js";
+} from "../../_lib/api-usage.js";
 
 const ONLINE_THRESHOLD = 90;
 const MAX_BODY_SIZE = 1024 * 1024;
