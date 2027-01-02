@@ -1,0 +1,565 @@
+
+---
+---
+
+<div class="lg-content network-page" data-network-page>
+  <div class="lg-head">
+    <div>
+      <div class="lg-eyebrow">LIANGGONG AI NETWORK</div>
+      <h1>AI Network</h1>
+      <div class="lg-sub">让每一个模型，都有机会被连接。</div>
+    </div>
+
+    <div class="network-header-status">
+      <span id="network-status-dot" class="network-dot"></span>
+      <span id="network-status-label">正在连接网络...</span>
+    </div>
+  </div>
+
+  <section class="network-stats">
+    <div class="lg-card network-stat">
+      <span>部署节点</span>
+      <strong id="network-node-total">—</strong>
+      <small>当前账号注册的节点</small>
+    </div>
+
+    <div class="lg-card network-stat">
+      <span>在线节点</span>
+      <strong id="network-node-online">—</strong>
+      <small>最近 90 秒内有心跳</small>
+    </div>
+
+    <div class="lg-card network-stat">
+      <span>离线节点</span>
+      <strong id="network-node-offline">—</strong>
+      <small>当前未连接的节点</small>
+    </div>
+
+    <div class="lg-card network-stat">
+      <span>网络状态</span>
+      <strong id="network-state-text">检查中</strong>
+      <small id="network-state-message">正在获取网络状态</small>
+    </div>
+  </section>
+
+  <section class="lg-card network-overview">
+    <div class="network-section-head">
+      <div>
+        <div class="lg-eyebrow">NETWORK OVERVIEW</div>
+        <h2>网络接入架构</h2>
+      </div>
+      <button type="button" class="network-refresh" id="network-refresh">
+        ↻ 刷新状态
+      </button>
+    </div>
+
+    <div class="network-flow">
+      <div class="network-flow-card">
+        <div class="network-flow-icon">01</div>
+        <strong>本地设备</strong>
+        <span>Windows / Linux / Android</span>
+      </div>
+
+      <div class="network-flow-arrow">→</div>
+
+      <div class="network-flow-card">
+        <div class="network-flow-icon">02</div>
+        <strong>AI Network 节点</strong>
+        <span>本地模型运行与心跳连接</span>
+      </div>
+
+      <div class="network-flow-arrow">→</div>
+
+      <div class="network-flow-card">
+        <div class="network-flow-icon">03</div>
+        <strong>凉宫数据平台</strong>
+        <span>节点管理与网络接入</span>
+      </div>
+
+      <div class="network-flow-arrow">→</div>
+
+      <div class="network-flow-card">
+        <div class="network-flow-icon">04</div>
+        <strong>应用调用</strong>
+        <span>API / Web / Windows</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="lg-card network-start">
+    <div>
+      <div class="lg-eyebrow">QUICK START</div>
+      <h3>开始部署你的第一个节点</h3>
+      <p>创建节点后获取专属节点凭据，再由节点客户端定期发送心跳。</p>
+    </div>
+    <a href="/console/nodes/" class="lg-btn is-primary">管理部署节点 →</a>
+  </section>
+
+  <section class="lg-card network-notice">
+    <strong>网络运行说明</strong>
+    <p>
+      目前 AI Network 正在逐步开放。当前支持节点注册、Token 认证、心跳检测、节点列表与节点管理。模型上报和 API 网关功能仍在开发中。
+    </p>
+  </section>
+</div>
+
+<script>
+  const initNetworkPage = () => {
+    const page = document.querySelector('[data-network-page]');
+    if (!page || page.dataset.initialized === 'true') return;
+
+    page.dataset.initialized = 'true';
+
+    const refreshButton = page.querySelector('#network-refresh');
+
+    const apiRequest = async (url, options = {}) => {
+      const response = await fetch(url, {
+        ...options,
+        credentials: 'same-origin',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(options.headers || {}),
+        },
+      });
+
+      let result;
+      try {
+        result = await response.json();
+      } catch {
+        throw new Error('服务器返回了无效数据');
+      }
+
+      if (!response.ok || result.success === false) {
+        throw new Error(result.message || `请求失败：${response.status}`);
+      }
+
+      return result;
+    };
+
+    const setText = (id, value) => {
+      const element = page.querySelector(`#${id}`);
+      if (element) element.textContent = value ?? '';
+    };
+
+    const loadOverview = async () => {
+      if (refreshButton) {
+        refreshButton.disabled = true;
+        refreshButton.classList.add('is-loading');
+      }
+
+      try {
+        const result = await apiRequest('/api/network/overview');
+        const data = result.data || {};
+        const nodes = data.nodes || {};
+        const network = data.network || {};
+
+        const total = Number(nodes.total || 0);
+        const online = Number(nodes.online || 0);
+        const offline = Number(nodes.offline || 0);
+
+        setText('network-node-total', total);
+        setText('network-node-online', online);
+        setText('network-node-offline', offline);
+
+        const dot = page.querySelector('#network-status-dot');
+        const label = page.querySelector('#network-status-label');
+        const stateText = page.querySelector('#network-state-text');
+        const stateMessage = page.querySelector('#network-state-message');
+
+        const status = String(network.status || 'offline').toLowerCase();
+
+        if (dot) {
+          dot.classList.remove('status-online', 'status-warning', 'status-offline');
+
+          if (status === 'online') {
+            dot.classList.add('status-online');
+          } else if (status === 'warning' || status === 'degraded') {
+            dot.classList.add('status-warning');
+          } else {
+            dot.classList.add('status-offline');
+          }
+        }
+
+        const statusLabel = status === 'online'
+          ? '运行正常'
+          : status === 'warning' || status === 'degraded'
+            ? '部分异常'
+            : '暂无在线节点';
+
+        if (label) label.textContent = statusLabel;
+        if (stateText) stateText.textContent = statusLabel;
+
+        if (stateMessage) {
+          stateMessage.textContent = network.message || (
+            online > 0
+              ? `当前有 ${online} 个节点在线。`
+              : '当前没有在线节点，注册节点并发送心跳后即可显示。'
+          );
+        }
+      } catch (error) {
+        const label = page.querySelector('#network-status-label');
+        const stateText = page.querySelector('#network-state-text');
+        const stateMessage = page.querySelector('#network-state-message');
+        const dot = page.querySelector('#network-status-dot');
+
+        if (label) label.textContent = '连接失败';
+        if (stateText) stateText.textContent = '暂时无法获取状态';
+        if (stateMessage) {
+          stateMessage.textContent = error.message || '网络请求失败，请稍后重试。';
+        }
+
+        if (dot) {
+          dot.classList.remove('status-online', 'status-warning');
+          dot.classList.add('status-offline');
+        }
+      } finally {
+        if (refreshButton) {
+          refreshButton.disabled = false;
+          refreshButton.classList.remove('is-loading');
+        }
+      }
+    };
+
+    refreshButton?.addEventListener('click', loadOverview);
+
+    loadOverview();
+
+    const timer = window.setInterval(() => {
+      if (!page.isConnected) {
+        window.clearInterval(timer);
+        return;
+      }
+
+      loadOverview();
+    }, 30000);
+  };
+
+  document.addEventListener('astro:page-load', initNetworkPage);
+  document.addEventListener('DOMContentLoaded', initNetworkPage);
+  initNetworkPage();
+</script>
+
+<style>
+  .network-page {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    flex-direction: column;
+    gap: 24px;
+    color: var(--color-text, #1f2937);
+  }
+
+  .network-header-status {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 13px;
+    border: 1px solid var(--color-border, #e5e7eb);
+    border-radius: 999px;
+    background: var(--color-card, #fff);
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  .network-dot {
+    width: 9px;
+    height: 9px;
+    flex: 0 0 9px;
+    border-radius: 50%;
+    background: #9ca3af;
+  }
+
+  .network-dot.status-online {
+    background: #16a34a;
+    box-shadow: 0 0 0 4px rgb(22 163 74 / 12%);
+  }
+
+  .network-dot.status-warning {
+    background: #d97706;
+    box-shadow: 0 0 0 4px rgb(217 119 6 / 12%);
+  }
+
+  .network-dot.status-offline {
+    background: #9ca3af;
+  }
+
+  .network-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .network-stat {
+    min-width: 0;
+    padding: 22px;
+    border: 1px solid var(--color-border, #e5e7eb);
+    border-radius: 14px;
+    background: var(--color-card, #fff);
+  }
+
+  .network-stat-label {
+    color: var(--color-muted, #6b7280);
+    font-size: 13px;
+  }
+
+  .network-stat-value {
+    margin-top: 12px;
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .network-overview {
+    padding: 24px;
+    border: 1px solid var(--color-border, #e5e7eb);
+    border-radius: 16px;
+    background: var(--color-card, #fff);
+  }
+
+  .network-section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 22px;
+  }
+
+  .network-section-head h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 650;
+  }
+
+  .network-flow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 18px 0;
+  }
+
+  .network-flow-card {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 22px 12px;
+    border: 1px solid var(--color-border, #e5e7eb);
+    border-radius: 12px;
+    text-align: center;
+  }
+
+  .network-flow-icon {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    border-radius: 12px;
+    background: var(--color-surface, #f3f4f6);
+    font-size: 21px;
+  }
+
+  .network-flow-arrow {
+    color: var(--color-muted, #9ca3af);
+    font-size: 22px;
+  }
+
+  .network-start {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 20px;
+    border-radius: 14px;
+    background: var(--color-surface, #f8fafc);
+  }
+
+  .network-start h3 {
+    margin: 0 0 5px;
+    font-size: 15px;
+  }
+
+  .network-start p {
+    margin: 0;
+    color: var(--color-muted, #6b7280);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .network-notice {
+    padding: 13px 15px;
+    border: 1px solid var(--color-border, #e5e7eb);
+    border-radius: 10px;
+    color: var(--color-muted, #6b7280);
+    font-size: 13px;
+    line-height: 1.7;
+  }
+
+  #network-refresh {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 38px;
+    padding: 0 14px;
+    border: 1px solid var(--color-border, #d1d5db);
+    border-radius: 9px;
+    background: var(--color-card, #fff);
+    color: inherit;
+    font-size: 13px;
+    font-weight: 550;
+    cursor: pointer;
+    transition: background .18s ease, border-color .18s ease;
+  }
+
+  #network-refresh:hover {
+    background: var(--color-surface, #f3f4f6);
+  }
+
+  #network-refresh:disabled {
+    opacity: .6;
+    cursor: wait;
+  }
+
+  .network-page .is-loading {
+    opacity: .65;
+  }
+
+  @media (max-width: 720px) {
+    .network-page {
+      gap: 18px;
+    }
+
+    .network-page .network-stats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .network-page .network-stat {
+      display: flex;
+      min-width: 0;
+      min-height: 112px;
+      flex-direction: column;
+      justify-content: center;
+      gap: 7px;
+      padding: 16px;
+      border-radius: 16px;
+    }
+
+    .network-page .network-stat > span {
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .network-page .network-stat > strong {
+      font-size: 26px;
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+    }
+
+    .network-page .network-stat > small {
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .network-page .network-flow {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+      padding: 12px 0;
+    }
+
+    .network-page .network-flow-card {
+      display: grid;
+      box-sizing: border-box;
+      width: 100%;
+      min-height: 0;
+      flex: none;
+      grid-template-columns: 48px minmax(0, 1fr);
+      grid-template-rows: auto auto;
+      align-items: center;
+      column-gap: 13px;
+      row-gap: 4px;
+      padding: 16px;
+      text-align: left;
+    }
+
+    .network-page .network-flow-icon {
+      grid-column: 1;
+      grid-row: 1 / 3;
+      width: 44px;
+      height: 44px;
+    }
+
+    .network-page .network-flow-card strong {
+      grid-column: 2;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .network-page .network-flow-card > span {
+      grid-column: 2;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .network-page .network-flow-arrow {
+      align-self: center;
+      transform: rotate(90deg);
+      font-size: 19px;
+      line-height: 1;
+    }
+
+    .network-page .network-section-head {
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .network-page .network-section-head h2 {
+      font-size: 18px;
+    }
+
+    .network-page .network-overview {
+      padding: 18px;
+    }
+
+    .network-page .network-start {
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 13px;
+      padding: 20px;
+    }
+
+    .network-page .network-start .lg-btn {
+      width: auto;
+      max-width: 100%;
+    }
+  }
+
+  @media (max-width: 440px) {
+    .network-page .network-stats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .network-page .network-stat {
+      min-height: 108px;
+      padding: 14px;
+    }
+
+    .network-page .network-stat > strong {
+      font-size: 23px;
+    }
+
+    .network-page .network-stat > small {
+      font-size: 11px;
+    }
+
+    .network-page .network-flow-card {
+      padding: 14px;
+    }
+  }
+</style>
