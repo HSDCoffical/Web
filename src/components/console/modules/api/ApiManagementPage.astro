@@ -1,0 +1,305 @@
+
+---
+---
+
+<div class="api-page" id="api-management">
+  <header class="api-header">
+    <div>
+      <div class="api-eyebrow">DEVELOPER PLATFORM</div>
+      <h1>API 管理</h1>
+      <p>管理 API 服务，查看调用情况与使用统计。</p>
+    </div>
+    <button id="api-refresh" type="button">刷新数据</button>
+  </header>
+
+  <section class="api-stats">
+    <article class="api-card">
+      <span>今日请求量</span>
+      <strong id="api-requests">--</strong>
+    </article>
+    <article class="api-card">
+      <span>成功请求</span>
+      <strong id="api-success">--</strong>
+    </article>
+    <article class="api-card">
+      <span>成功率</span>
+      <strong id="api-rate">--</strong>
+    </article>
+    <article class="api-card">
+      <span>平均延迟</span>
+      <strong id="api-latency">--</strong>
+    </article>
+    <article class="api-card">
+      <span>今日 Token</span>
+      <strong id="api-tokens">--</strong>
+    </article>
+    <article class="api-card">
+      <span>活跃密钥</span>
+      <strong id="api-keys">--</strong>
+    </article>
+  </section>
+
+  <section class="api-panel">
+    <div class="api-panel-header">
+      <div>
+        <h2>最近请求</h2>
+        <p>展示最近 10 条 API 调用记录</p>
+      </div>
+      <span id="api-status">正在加载</span>
+    </div>
+
+    <div class="api-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>请求 ID</th>
+            <th>模型</th>
+            <th>接口</th>
+            <th>状态码</th>
+            <th>Token</th>
+            <th>延迟</th>
+            <th>时间</th>
+          </tr>
+        </thead>
+        <tbody id="api-request-list">
+          <tr>
+            <td colspan="7">正在加载数据...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<style>
+.api-page {
+  width: 100%;
+  color: var(--color-text, #222);
+}
+
+.api-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 28px;
+}
+
+.api-eyebrow {
+  font-size: 11px;
+  letter-spacing: 2px;
+  opacity: .55;
+  font-weight: 700;
+}
+
+.api-header h1 {
+  font-size: 30px;
+  font-weight: 750;
+  margin: 8px 0;
+}
+
+.api-header p,
+.api-panel-header p {
+  margin: 0;
+  opacity: .6;
+  font-size: 14px;
+}
+
+.api-header button {
+  border: 0;
+  border-radius: 10px;
+  padding: 10px 18px;
+  background: #2563eb;
+  color: white;
+  cursor: pointer;
+}
+
+.api-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.api-card,
+.api-panel {
+  border: 1px solid var(--color-border, #e5e7eb);
+  border-radius: 15px;
+  background: var(--color-bg, white);
+  padding: 20px;
+}
+
+.api-card span {
+  display: block;
+  font-size: 13px;
+  opacity: .6;
+  margin-bottom: 12px;
+}
+
+.api-card strong {
+  display: block;
+  font-size: 27px;
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
+
+.api-panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.api-panel-header h2 {
+  font-size: 18px;
+  font-weight: 700;
+  margin: 0 0 6px;
+}
+
+#api-status {
+  font-size: 12px;
+  opacity: .6;
+}
+
+.api-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.api-table-wrap table {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.api-table-wrap th,
+.api-table-wrap td {
+  padding: 13px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--color-border, #e5e7eb);
+  white-space: nowrap;
+}
+
+.api-table-wrap th {
+  opacity: .6;
+  font-weight: 600;
+}
+
+@media (max-width: 650px) {
+  .api-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .api-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .api-card {
+    padding: 15px;
+  }
+
+  .api-card strong {
+    font-size: 23px;
+  }
+}
+</style>
+
+<script>
+const root = document.getElementById('api-management');
+
+if (root) {
+  const refreshButton = root.querySelector('#api-refresh');
+  const statusElement = root.querySelector('#api-status');
+  let loading = false;
+
+  const setText = (id, value) => {
+    const element = root.querySelector(`#${id}`);
+    if (element) element.textContent = value;
+  };
+
+  const formatNumber = value =>
+    Number(value || 0).toLocaleString();
+
+  const formatTime = timestamp => {
+    if (!timestamp) return '--';
+    return new Date(Number(timestamp) * 1000).toLocaleString();
+  };
+
+  async function loadOverview() {
+    if (loading) return;
+    loading = true;
+    refreshButton.disabled = true;
+    statusElement.textContent = '正在加载...';
+
+    try {
+      const response = await fetch('/api/developer/overview', {
+        method: 'GET',
+        credentials: 'same-origin',
+        headers: { Accept: 'application/json' }
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || '请求失败');
+      }
+
+      const today = result.data.today;
+      const keys = result.data.keys;
+
+      setText('api-requests', formatNumber(today.requestCount));
+      setText('api-success', formatNumber(today.successCount));
+      setText('api-rate', `${today.successRate}%`);
+      setText('api-latency', `${formatNumber(today.averageLatency)} ms`);
+      setText('api-tokens', formatNumber(today.totalTokens));
+      setText('api-keys', `${keys.active} / ${keys.total}`);
+
+      const tbody = root.querySelector('#api-request-list');
+      const requests = result.data.recentRequests || [];
+
+      if (!requests.length) {
+        tbody.innerHTML = '<tr><td colspan="7">暂无 API 请求记录</td></tr>';
+      } else {
+        tbody.replaceChildren();
+
+        requests.forEach(item => {
+          const tr = document.createElement('tr');
+
+          const values = [
+            item.request_id,
+            item.model_id,
+            item.endpoint,
+            item.status_code,
+            item.total_tokens,
+            `${item.latency_ms} ms`,
+            formatTime(item.created_at)
+          ];
+
+          values.forEach(value => {
+            const td = document.createElement('td');
+            td.textContent = value == null ? '--' : String(value);
+            tr.appendChild(td);
+          });
+
+          tbody.appendChild(tr);
+        });
+      }
+
+      statusElement.textContent = '数据已更新';
+    } catch (error) {
+      console.error('API overview loading failed:', error);
+      statusElement.textContent = error.message || '加载失败';
+    } finally {
+      loading = false;
+      refreshButton.disabled = false;
+    }
+  }
+
+  refreshButton.addEventListener('click', loadOverview);
+  loadOverview();
+}
+</script>
