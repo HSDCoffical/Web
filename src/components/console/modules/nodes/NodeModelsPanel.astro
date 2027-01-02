@@ -1,0 +1,91 @@
+
+---
+import './node-models.css';
+---
+
+<section class="lg-card node-models-panel" data-node-models-page>
+  <div class="node-models-heading">
+    <div>
+      <div class="lg-eyebrow">MODEL INSTANCES</div>
+      <h2>节点模型管理</h2>
+      <p>在已有部署节点上登记和管理多个模型实例。</p>
+    </div>
+    <button type="button" class="lg-btn is-primary" id="nm-create">
+      + 登记模型
+    </button>
+  </div>
+
+  <div class="nm-summary">
+    <div><span>已登记模型</span><strong id="nm-total">0</strong></div>
+    <div><span>运行中</span><strong id="nm-running">0</strong></div>
+    <div><span>待上报</span><strong id="nm-pending">0</strong></div>
+  </div>
+
+  <div class="nm-toolbar">
+    <span>我的模型实例</span>
+    <button type="button" id="nm-refresh">刷新</button>
+  </div>
+
+  <div id="nm-loading" class="nm-empty">正在加载模型...</div>
+  <div id="nm-error" class="nm-error" hidden></div>
+  <div id="nm-empty" class="nm-empty" hidden>
+    暂无模型实例，点击“登记模型”添加第一个模型。
+  </div>
+  <div id="nm-list" class="nm-list"></div>
+
+  <div class="nm-modal" id="nm-modal" hidden>
+    <div class="nm-backdrop" data-nm-close></div>
+    <div class="nm-modal-card">
+      <div class="nm-modal-heading">
+        <div>
+          <div class="lg-eyebrow">REGISTER MODEL</div>
+          <h3>登记模型实例</h3>
+        </div>
+        <button type="button" data-nm-close>×</button>
+      </div>
+
+      <form id="nm-form">
+        <label for="nm-node">部署节点</label>
+        <select id="nm-node" required>
+          <option value="">正在加载节点...</option>
+        </select>
+
+        <label for="nm-name">模型名称</label>
+        <input id="nm-name" maxlength="120"
+          placeholder="例如：Qwen3-8B" required />
+
+        <label for="nm-id">模型 ID</label>
+        <input id="nm-id" maxlength="160"
+          placeholder="例如：Qwen/Qwen3-8B" required />
+
+        <label for="nm-runtime">运行环境</label>
+        <select id="nm-runtime" required>
+          <option value="ollama">Ollama</option>
+          <option value="vllm">vLLM</option>
+          <option value="lm-studio">LM Studio</option>
+          <option value="llamacpp">llama.cpp</option>
+          <option value="transformers">Transformers</option>
+          <option value="other">其他</option>
+        </select>
+
+        <label for="nm-version">模型版本（可选）</label>
+        <input id="nm-version" maxlength="80"
+          placeholder="例如：Q4_K_M / v1.0" />
+
+        <div id="nm-form-error" class="nm-error" hidden></div>
+
+        <button type="submit" id="nm-submit">确认登记</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initNodeModels } from './node-models';
+
+  const start = () => initNodeModels();
+
+  document.addEventListener('astro:page-load', start);
+  document.addEventListener('DOMContentLoaded', start);
+  start();
+</script>
