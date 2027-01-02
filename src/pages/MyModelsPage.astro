@@ -1,0 +1,419 @@
+---
+---
+
+<main class="my-models-page">
+  <header class="mm-header">
+    <div>
+      <div class="mm-eyebrow">MY MODEL LIBRARY</div>
+      <h1>我的模型</h1>
+      <p>管理你在凉宫数据平台下载和收藏的模型。</p>
+    </div>
+    <button id="mm-refresh" type="button">刷新</button>
+  </header>
+
+  <section class="mm-stats">
+    <article>
+      <span>下载记录</span>
+      <strong id="mm-download-count">0</strong>
+    </article>
+    <article>
+      <span>收藏模型</span>
+      <strong id="mm-favorite-count">0</strong>
+    </article>
+  </section>
+
+  <nav class="mm-tabs">
+    <button class="active" data-tab="downloads">已下载</button>
+    <button data-tab="favorites">我的收藏</button>
+  </nav>
+
+  <section id="mm-list" class="mm-list">
+    <div class="mm-empty">正在加载模型数据...</div>
+  </section>
+</main>
+
+<style>
+.my-models-page {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 24px 0 50px;
+  color: var(--color-text, #1f2937);
+}
+
+.my-models-page * {
+  box-sizing: border-box;
+}
+
+.mm-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.mm-eyebrow {
+  color: #1683ed;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.mm-header h1 {
+  margin: 9px 0;
+  font-size: 29px;
+  font-weight: 800;
+}
+
+.mm-header p {
+  margin: 0;
+  color: var(--color-text-muted, #888);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.mm-header button,
+.mm-tabs button,
+.mm-action {
+  border: 1px solid var(--color-border, #ddd);
+  border-radius: 9px;
+  background: var(--color-card, #fff);
+  color: inherit;
+  padding: 9px 14px;
+  cursor: pointer;
+}
+
+.mm-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.mm-stats article {
+  padding: 20px;
+  border: 1px solid var(--color-border, #ddd);
+  border-radius: 14px;
+  background: var(--color-card, #fff);
+}
+
+.mm-stats span {
+  display: block;
+  color: var(--color-text-muted, #888);
+  font-size: 12px;
+}
+
+.mm-stats strong {
+  display: block;
+  margin-top: 9px;
+  font-size: 27px;
+  font-weight: 800;
+}
+
+.mm-tabs {
+  display: flex;
+  gap: 9px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--color-border, #ddd);
+}
+
+.mm-tabs button.active {
+  border-color: #1683ed;
+  background: #1683ed;
+  color: white;
+}
+
+.mm-list {
+  display: grid;
+  gap: 12px;
+  padding-top: 18px;
+}
+
+.mm-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px;
+  border: 1px solid var(--color-border, #ddd);
+  border-radius: 14px;
+  background: var(--color-card, #fff);
+}
+
+.mm-item-main {
+  min-width: 0;
+}
+
+.mm-item h3 {
+  margin: 0 0 7px;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.mm-item p {
+  margin: 0;
+  color: var(--color-text-muted, #888);
+  font-size: 11px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+.mm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+.mm-action.primary {
+  border-color: #1683ed;
+  background: #1683ed;
+  color: white;
+}
+
+.mm-action.danger {
+  color: #dc4545;
+}
+
+.mm-empty {
+  padding: 48px 20px;
+  border: 1px dashed var(--color-border, #ddd);
+  border-radius: 14px;
+  color: var(--color-text-muted, #888);
+  text-align: center;
+  font-size: 13px;
+}
+
+@media (max-width: 600px) {
+  .my-models-page {
+    padding-top: 16px;
+  }
+
+  .mm-header h1 {
+    font-size: 25px;
+  }
+
+  .mm-stats article {
+    padding: 15px;
+  }
+
+  .mm-item {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 15px;
+  }
+
+  .mm-actions {
+    width: 100%;
+  }
+
+  .mm-action {
+    flex: 1;
+    text-align: center;
+  }
+}
+
+html.dark .mm-stats article,
+html.dark .mm-item,
+html.dark .mm-header button,
+html.dark .mm-tabs button:not(.active) {
+  background: var(--color-card, #171b24);
+}
+</style>
+
+<script>
+type DownloadItem = {
+  id: string;
+  model_id: string;
+  model_name: string;
+  model_owner: string;
+  model_repo: string;
+  file_name: string;
+  file_size: number;
+  download_url: string;
+  downloaded_at: number;
+};
+
+type FavoriteItem = {
+  id: string;
+  model_id: string;
+  model_name: string;
+  model_owner: string;
+  model_repo: string;
+  model_url: string;
+  created_at: number;
+};
+
+let downloads: DownloadItem[] = [];
+let favorites: FavoriteItem[] = [];
+let currentTab = 'downloads';
+
+const root = document.querySelector('.my-models-page');
+
+if (root && !root.hasAttribute('data-initialized')) {
+  root.setAttribute('data-initialized', 'true');
+
+  const list = document.getElementById('mm-list')!;
+  const downloadCount = document.getElementById('mm-download-count')!;
+  const favoriteCount = document.getElementById('mm-favorite-count')!;
+
+  const escapeHTML = (value: unknown) =>
+    String(value ?? '').replace(/[&<>"']/g, char => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    })[char]!);
+
+  const formatDate = (timestamp: number) => {
+    if (!timestamp) return '时间未知';
+    return new Date(timestamp * 1000).toLocaleString();
+  };
+
+  async function api(url: string, options: RequestInit = {}) {
+    const response = await fetch(url, {
+      ...options,
+      credentials: 'same-origin',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(options.headers || {})
+      }
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || result.success === false) {
+      throw new Error(result.message || '请求失败');
+    }
+
+    return result;
+  }
+
+  function draw() {
+    const items = currentTab === 'downloads'
+      ? downloads
+      : favorites;
+
+    if (!items.length) {
+      list.innerHTML = `
+        <div class="mm-empty">
+          ${currentTab === 'downloads'
+            ? '还没有模型下载记录，去模型广场下载一个模型吧。'
+            : '还没有收藏模型。'}
+        </div>
+      `;
+      return;
+    }
+
+    list.innerHTML = items.map(item => {
+      const isDownload = currentTab === 'downloads';
+      const modelId = item.model_id;
+      const modelName = item.model_name;
+      const owner = item.model_owner;
+      const repo = item.model_repo;
+
+      return `
+        <article class="mm-item">
+          <div class="mm-item-main">
+            <h3>${escapeHTML(modelName)}</h3>
+            <p>${escapeHTML(owner)}/${escapeHTML(repo)}</p>
+            <p>
+              ${isDownload
+                ? `文件：${escapeHTML(item.file_name)} · 下载发起时间：${formatDate(item.downloaded_at)}`
+                : `收藏时间：${formatDate(item.created_at)}`}
+            </p>
+          </div>
+
+          <div class="mm-actions">
+            ${isDownload
+              ? `<button class="mm-action primary"
+                  data-redownload="${escapeHTML(item.download_url)}">
+                  再次下载
+                </button>`
+              : `<a class="mm-action primary"
+                  href="${escapeHTML(item.model_url)}"
+                  target="_blank" rel="noopener noreferrer">
+                  模型主页
+                </a>
+                <button class="mm-action danger"
+                  data-unfavorite="${escapeHTML(modelId)}">
+                  取消收藏
+                </button>`}
+          </div>
+        </article>
+      `;
+    }).join('');
+  }
+
+  async function load() {
+    list.innerHTML = '<div class="mm-empty">正在加载...</div>';
+
+    try {
+      const result = await api('/api/my-models');
+
+      downloads = result.data.downloads || [];
+      favorites = result.data.favorites || [];
+
+      downloadCount.textContent = String(downloads.length);
+      favoriteCount.textContent = String(favorites.length);
+
+      draw();
+    } catch (error) {
+      list.innerHTML = `
+        <div class="mm-empty">
+          ${escapeHTML(error instanceof Error ? error.message : '加载失败')}
+        </div>
+      `;
+    }
+  }
+
+  root.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach(button => {
+    button.addEventListener('click', () => {
+      currentTab = button.dataset.tab || 'downloads';
+
+      root.querySelectorAll('[data-tab]').forEach(tab => {
+        tab.classList.toggle('active', tab === button);
+      });
+
+      draw();
+    });
+  });
+
+  document.getElementById('mm-refresh')?.addEventListener('click', load);
+
+  list.addEventListener('click', async event => {
+    const target = event.target as HTMLElement;
+
+    const downloadButton = target.closest<HTMLButtonElement>('[data-redownload]');
+    const favoriteButton = target.closest<HTMLButtonElement>('[data-unfavorite]');
+
+    if (downloadButton) {
+      const url = downloadButton.dataset.redownload;
+
+      if (url) {
+        window.open(url, '_blank', 'noopener,noreferrer');
+      }
+    }
+
+    if (favoriteButton) {
+      const modelId = favoriteButton.dataset.unfavorite;
+      if (!modelId) return;
+
+      try {
+        await api(`/api/my-models/favorites?modelId=${encodeURIComponent(modelId)}`, {
+          method: 'DELETE'
+        });
+
+        favorites = favorites.filter(item => item.model_id !== modelId);
+        favoriteCount.textContent = String(favorites.length);
+        draw();
+      } catch (error) {
+        alert(error instanceof Error ? error.message : '取消收藏失败');
+      }
+    }
+  });
+
+  load();
+}
+</script>
