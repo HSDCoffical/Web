@@ -1,4 +1,3 @@
-
 ---
 ---
 
@@ -169,7 +168,11 @@
         const status = String(network.status || 'offline').toLowerCase();
 
         if (dot) {
-          dot.classList.remove('status-online', 'status-warning', 'status-offline');
+          dot.classList.remove(
+            'status-online',
+            'status-warning',
+            'status-offline'
+          );
 
           if (status === 'online') {
             dot.classList.add('status-online');
@@ -204,8 +207,11 @@
 
         if (label) label.textContent = '连接失败';
         if (stateText) stateText.textContent = '暂时无法获取状态';
+
         if (stateMessage) {
-          stateMessage.textContent = error.message || '网络请求失败，请稍后重试。';
+          stateMessage.textContent = error instanceof Error
+            ? error.message
+            : '网络请求失败，请稍后重试。';
         }
 
         if (dot) {
@@ -561,5 +567,15 @@
     .network-page .network-flow-card {
       padding: 14px;
     }
+  }
+
+  /* 暗色模式修正 */
+  html.dark .network-page .network-stat,
+  html.dark .network-page .network-overview {
+    background: var(--color-card, #171b24);
+  }
+
+  html.dark .network-page .network-flow-card {
+    background: var(--color-surface, #202633);
   }
 </style>
