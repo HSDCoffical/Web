@@ -1,13 +1,13 @@
-
 /**
  * 凉宫数据 API Key 鉴权模块
  *
- * 用途：
- * 1. 读取 Authorization: Bearer lg_sk_xxx
- * 2. SHA-256 校验密钥
- * 3. 检查密钥状态和过期时间 
+ * 功能：
+ * 1. Bearer API Key 认证
+ * 2. SHA-256 密钥校验
+ * 3. 检查密钥状态和有效期
  * 4. 检查所属账号状态
- * 5. 更新密钥最后使用时间
+ * 5. RPM 每分钟请求限流
+ * 6. 更新密钥最后使用时间
  *
  * 不保存、不返回明文 API Key。
  */
@@ -24,6 +24,69 @@ async function hashApiKey(value) {
 }
 
 /**
+ * API Key RPM 限流
+ *
+ * 使用 D1 原子 UPSERT。
+ * 每分钟为一个固定窗口。
+ */
+async function checkApiKeyRateLimit(env, keyId, rpmLimit) {
+  const now = Math.floor(Date.now() / 1000);
+  const windowStart = Math.floor(now / 60) * 60;
+
+  const limit = Math.max(
+    1,
+    Math.min(600, Number(rpmLimit) || 60)
+  );
+
+  const result = await env.DB.prepare(`
+    INSERT INTO api_rate_limits (
+      api_key_id,
+      window_start,
+      request_count,
+      updated_at
+    )
+    VALUES (?, ?, 1, ?)
+
+    ON CONFLICT(api_key_id, window_start)
+    DO UPDATE SET
+      request_count = api_rate_limits.request_count + 1,
+      updated_at = excluded.updated_at
+
+    WHERE api_rate_limits.request_count < ?
+
+    RETURNING request_count
+  `)
+    .bind(
+      keyId,
+      windowStart,
+      now,
+      limit
+    )
+    .first();
+
+  if (!result) {
+    return {
+      allowed: false,
+      retryAfter: Math.max(
+        1,
+        windowStart + 60 - now
+      ),
+      limit,
+    };
+  }
+
+  return {
+    allowed: true,
+    limit,
+    remaining: Math.max(
+      0,
+      limit - Number(result.request_count)
+    ),
+    resetAt: windowStart + 60,
+  };
+}
+
+/**
  * 验证 API Key
  *
  * 成功：
@@ -34,7 +97,7 @@ async function hashApiKey(value) {
  *
  * 失败：
  * {
- *   error: "错误信息",
+ *   error: "...",
  *   status: 401
  * }
  */
@@ -46,9 +109,12 @@ export async function authenticateApiKey(request, env) {
     };
   }
 
-  const authorization = request.headers.get("Authorization") || "";
+  const authorization =
+    request.headers.get("Authorization") || "";
 
-  const match = authorization.match(/^Bearer\s+(lg_sk_[A-Za-z0-9_-]+)$/i);
+  const match = authorization.match(
+    /^Bearer\s+(lg_sk_[A-Za-z0-9_-]+)$/i
+  );
 
   if (!match) {
     return {
@@ -59,7 +125,7 @@ export async function authenticateApiKey(request, env) {
 
   const apiKey = match[1];
 
-  // 当前密钥由 32 字节随机数生成，Base64URL 后为 43 位
+  // 32 字节随机数经过 Base64URL 编码后为 43 位
   if (!/^lg_sk_[A-Za-z0-9_-]{43}$/.test(apiKey)) {
     return {
       error: "API Key 格式无效",
@@ -95,6 +161,7 @@ export async function authenticateApiKey(request, env) {
       .bind(keyHash)
       .first();
 
+    // 密钥不存在
     if (!record) {
       return {
         error: "API Key 不存在或无效",
@@ -102,6 +169,7 @@ export async function authenticateApiKey(request, env) {
       };
     }
 
+    // 已撤销
     if (record.status === "revoked") {
       return {
         error: "API Key 已被撤销",
@@ -109,6 +177,7 @@ export async function authenticateApiKey(request, env) {
       };
     }
 
+    // 已停用
     if (record.status === "disabled") {
       return {
         error: "API Key 已停用",
@@ -116,6 +185,7 @@ export async function authenticateApiKey(request, env) {
       };
     }
 
+    // 其他异常状态
     if (record.status !== "active") {
       return {
         error: "API Key 状态异常",
@@ -123,6 +193,7 @@ export async function authenticateApiKey(request, env) {
       };
     }
 
+    // 检查有效期
     if (
       record.expires_at !== null &&
       record.expires_at !== undefined &&
@@ -134,6 +205,7 @@ export async function authenticateApiKey(request, env) {
       };
     }
 
+    // 检查所属账号
     if (record.user_status !== "active") {
       return {
         error: "所属账号不存在或已停用",
@@ -141,10 +213,13 @@ export async function authenticateApiKey(request, env) {
       };
     }
 
+    // 解析权限
     let permissions = [];
 
     try {
-      const parsed = JSON.parse(record.permissions_json || "[]");
+      const parsed = JSON.parse(
+        record.permissions_json || "[]"
+      );
 
       if (Array.isArray(parsed)) {
         permissions = parsed;
@@ -156,7 +231,27 @@ export async function authenticateApiKey(request, env) {
       };
     }
 
-    // 仅在全部验证通过后更新最后使用时间
+    // 检查 RPM 限流
+    const rateLimit = await checkApiKeyRateLimit(
+      env,
+      record.id,
+      record.rpm_limit
+    );
+
+    if (!rateLimit.allowed) {
+      return {
+        error: "API 请求过于频繁，已达到每分钟请求限制",
+        status: 429,
+        retryAfter: rateLimit.retryAfter,
+        rateLimit: {
+          limit: rateLimit.limit,
+          remaining: 0,
+          resetAt: rateLimit.resetAt,
+        },
+      };
+    }
+
+    // 更新最后使用时间
     await env.DB.prepare(`
       UPDATE api_keys
       SET last_used_at = ?
@@ -175,8 +270,15 @@ export async function authenticateApiKey(request, env) {
         last4: record.key_last4,
         permissions,
         rpmLimit: Number(record.rpm_limit || 60),
-        dailyTokenLimit: Number(record.daily_token_limit || 0),
+        dailyTokenLimit: Number(
+          record.daily_token_limit || 0
+        ),
         expiresAt: record.expires_at,
+        rateLimit: {
+          limit: rateLimit.limit,
+          remaining: rateLimit.remaining,
+          resetAt: rateLimit.resetAt,
+        },
       },
 
       user: {
@@ -186,7 +288,10 @@ export async function authenticateApiKey(request, env) {
     };
 
   } catch (error) {
-    console.error("API Key authentication error:", error);
+    console.error(
+      "API Key authentication error:",
+      error
+    );
 
     return {
       error: "API Key 鉴权服务异常",
