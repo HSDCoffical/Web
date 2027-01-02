@@ -1,42 +1,36 @@
-
 ---
-import Layout from '~/layouts/PageLayout.astro';
-
-const metadata = { title: '我的模型' };
 ---
 
-<Layout metadata={metadata}>
-  <main class="my-models-page">
-    <header class="mm-header">
-      <div>
-        <div class="mm-eyebrow">MY MODEL LIBRARY</div>
-        <h1>我的模型</h1>
-        <p>管理你在凉宫数据平台下载和收藏的模型。</p>
-      </div>
-      <button id="mm-refresh" type="button">刷新</button>
-    </header>
+<main class="my-models-page">
+  <header class="mm-header">
+    <div>
+      <div class="mm-eyebrow">MY MODEL LIBRARY</div>
+      <h1>我的模型</h1>
+      <p>管理你在凉宫数据平台下载和收藏的模型。</p>
+    </div>
+    <button id="mm-refresh" type="button">刷新</button>
+  </header>
 
-    <section class="mm-stats">
-      <article>
-        <span>下载记录</span>
-        <strong id="mm-download-count">0</strong>
-      </article>
-      <article>
-        <span>收藏模型</span>
-        <strong id="mm-favorite-count">0</strong>
-      </article>
-    </section>
+  <section class="mm-stats">
+    <article>
+      <span>下载记录</span>
+      <strong id="mm-download-count">0</strong>
+    </article>
+    <article>
+      <span>收藏模型</span>
+      <strong id="mm-favorite-count">0</strong>
+    </article>
+  </section>
 
-    <nav class="mm-tabs">
-      <button class="active" data-tab="downloads">已下载</button>
-      <button data-tab="favorites">我的收藏</button>
-    </nav>
+  <nav class="mm-tabs">
+    <button class="active" data-tab="downloads">已下载</button>
+    <button data-tab="favorites">我的收藏</button>
+  </nav>
 
-    <section id="mm-list" class="mm-list">
-      <div class="mm-empty">正在加载模型数据...</div>
-    </section>
-  </main>
-</Layout>
+  <section id="mm-list" class="mm-list">
+    <div class="mm-empty">正在加载模型数据...</div>
+  </section>
+</main>
 
 <style>
 .my-models-page {
