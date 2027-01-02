@@ -1,4 +1,3 @@
-
 .nodes-page {
   display: flex;
   width: 100%;
@@ -949,4 +948,50 @@ html.dark .nodes-page .nodes-table tbody tr {
 
 html.dark .nodes-page .nodes-table td {
   border-color: var(--color-border, #303746);
+}
+
+/* 按钮样式修正：仅作用于节点页面 */
+.nodes-page #nodes-refresh,
+.nodes-page #node-create-open,
+.nodes-page #node-create-empty {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--color-border, #d1d5db);
+  border-radius: 9px;
+  background: var(--color-card, #fff);
+  color: inherit;
+  font-size: 13px;
+  font-weight: 550;
+  cursor: pointer;
+  transition: background .18s ease, border-color .18s ease;
+}
+
+.nodes-page #nodes-refresh:hover,
+.nodes-page #node-create-open:hover,
+.nodes-page #node-create-empty:hover {
+  background: var(--color-surface, #f3f4f6);
+}
+
+.nodes-page #nodes-refresh:disabled,
+.nodes-page #node-create-open:disabled,
+.nodes-page #node-create-empty:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+/* 注册按钮保留主按钮视觉 */
+.nodes-page #node-create-open,
+.nodes-page #node-create-empty {
+  border-color: transparent;
+  background: var(--color-primary, #2563eb);
+  color: #fff;
+}
+
+.nodes-page #node-create-open:hover,
+.nodes-page #node-create-empty:hover {
+  background: var(--color-primary-hover, #1d4ed8);
 }
